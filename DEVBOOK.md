@@ -3389,6 +3389,19 @@ cette question à sa façon. Elle distingue deux notions :
      celui du héros (jetons fixes `couchant` et `couchant-cercle`, hors du
      thème ; la montagne suit toujours la marque). Mandarine inchangée.
 
+42. [x] **La croix d'une feuille ne fermait pas à la souris**
+   (2026-12-24, panne remontée par Maurice sur « Tes réponses »)
+   - **Constat** : l'en-tête de `Feuille` capture le pointeur dès l'appui
+     (glissement vers le bas). La croix est dans l'en-tête : à la souris,
+     son clic partait à l'en-tête. Toutes les feuilles étaient touchées
+     (réponses, signaler une erreur, tuteur, menu du personnel) ; au
+     doigt, la croix marchait.
+   - **Décision** : un appui sur un bouton ou un lien de l'en-tête ne
+     commence pas un glissement.
+   - **Preuve** : `tests/visuel/feuille-fermeture.spec.ts` (vrais gestes du
+     navigateur : souris, doigt, glissement long et court, et la vraie
+     fenêtre « Tes réponses ») ; le cas souris échoue sans la correction.
+
 *(Claude Code ajoute ici un point numéroté par lot ou par décision : le constat,
 la décision, la preuve — tests ajoutés et nombre total de tests passants.)*
 

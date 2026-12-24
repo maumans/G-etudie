@@ -59,6 +59,12 @@ function FeuilleContenu({
         <div
           className="touch-none px-5 pt-2 pb-3 md:pt-5"
           onPointerDown={(evenement) => {
+            // La croix est dans l'en-tête : capturer le pointeur ici enverrait
+            // son clic à l'en-tête, et elle ne fermerait jamais.
+            if ((evenement.target as Element).closest("button, a")) {
+              return
+            }
+
             depart.current = evenement.clientY
             evenement.currentTarget.setPointerCapture(evenement.pointerId)
           }}
