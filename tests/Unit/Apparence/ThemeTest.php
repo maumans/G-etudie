@@ -141,6 +141,35 @@ test('une couleur trop claire pour un bouton est assombrie jusqu\'à la lisibili
         ->and(Lisibilite::manques($theme))->toBe([]);
 });
 
+test('une couleur translucide se compose avec son fond', function () {
+    // 50 % de noir sur blanc : le gris du milieu, comme à l'écran.
+    expect(Couleur::hex('#000000')->posee(0.5, Couleur::hex('#ffffff'))->versHex())->toBe('#808080')
+        ->and(Couleur::hex('#d04904')->posee(1.0, Couleur::hex('#ffffff'))->versHex())->toBe('#d04904')
+        ->and(Lisibilite::couleur(Palettes::mandarine(), 'marque-600/0>clair.card')->versHex())->toBe('#ffffff');
+});
+
+test('un badge vert trop pâle sur un fond teinté est refusé, et le générateur l\'assombrit', function () {
+    $foret = Palettes::prete('foret');
+    // Le 700 d'avant le lot D : 4,35 sur un badge posé sur le canevas foncé.
+    $avant = new Theme('Avant', array_replace($foret->marque, [700 => '#33734c']), $foret->energie, $foret->clair, $foret->sombre, $foret->derives);
+
+    expect(array_column(Lisibilite::manques($avant), 'regle'))->toContain('Badge de marque sur un fond teinté')
+        ->and(Lisibilite::manques($foret))->toBe([]);
+});
+
+test('n\'importe quelle couleur de marque donne un thème lisible et ordonné', function (string $marque) {
+    foreach (Generateur::TEMPERATURES as $temperature) {
+        $theme = Generateur::theme('Essai', $marque, Generateur::energieSuggeree($marque), $temperature);
+        $luminosites = array_values(array_map(fn (string $hex) => Couleur::hex($hex)->versOklch()[0], $theme->marque));
+
+        expect(Lisibilite::manques($theme))->toBe([], "{$marque} {$temperature}");
+
+        for ($i = 1; $i < count($luminosites); $i++) {
+            expect($luminosites[$i])->toBeLessThan($luminosites[$i - 1], "{$marque} {$temperature}");
+        }
+    }
+})->with(['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#00ffff', '#ff00ff', '#ffffff', '#000000', '#808080', '#8bc34a', '#0e95a0', '#5d4037']);
+
 test('une couleur trop sombre est éclaircie pour le thème sombre', function () {
     $theme = Generateur::theme('Nuit bleue', '#1d2b6b', '#ffc21a', 'neutre');
 
@@ -169,3 +198,12 @@ test('une température inconnue est refusée', function () {
 test('une palette inconnue n\'existe pas', function () {
     expect(Palettes::prete('fuchsia'))->toBeNull();
 });
+
+test('l\'énergie d\'une palette prête ne se confond ni avec la marque ni avec le « Faux »', function (string $cle) {
+    $theme = Palettes::prete($cle);
+    $energie = Couleur::hex($theme->energie[400]);
+
+    // Le saumon de la première Safran était à 0,04 de ce rose.
+    expect($energie->ecart(Couleur::hex('#ffb1b1')))->toBeGreaterThan(0.08)
+        ->and($energie->ecart(Couleur::hex($theme->marque[500])))->toBeGreaterThan(0.1);
+})->with(Palettes::cles());

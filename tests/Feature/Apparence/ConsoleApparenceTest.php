@@ -120,7 +120,7 @@ test('un thème illisible ne peut pas être publié, quel que soit le chemin', f
     ]);
 
     $this->actingAs($this->admin)->post('/console/apparence/publier')
-        ->assertSessionHasErrors(['publication' => 'Ce thème ne se lit pas partout (2 règles de lisibilité non tenues, dont « Texte blanc sur un bouton principal ») : il ne peut pas être publié.']);
+        ->assertSessionHasErrors(['publication' => 'Ce thème ne se lit pas partout (3 règles de lisibilité non tenues, dont « Texte blanc sur un bouton principal ») : il ne peut pas être publié.']);
 
     expect(ThemeApparence::query()->where('statut', ThemeApparence::PUBLIE)->count())->toBe(0)
         ->and(EntreeJournalAcces::query()->where('action', 'apparence.publiee')->count())->toBe(0);

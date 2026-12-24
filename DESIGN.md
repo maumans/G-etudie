@@ -232,7 +232,7 @@ sens, ils ne suivent pas le thème.
 | `Theme` | Les 11 + 10 nuances, les 10 neutres clairs et sombres, les dérivées ; `css()` rend les variables. |
 | `Palettes` | Les palettes prêtes. **Mandarine** écrite nuance par nuance (les valeurs par défaut de `app.css`, testé) ; Tomate, Safran, Forêt, Lagune, Cacao calculées. |
 | `Generateur` | Un thème à partir de **trois choix** : couleur de marque, couleur d'énergie, température des neutres (`chaud`, `marque`, `neutre`). |
-| `Lisibilite` | **La** liste des 31 paires texte / fond à tenir (4,5:1, ou 3:1 pour un grand titre et une bordure), en clair et en sombre. |
+| `Lisibilite` | **La** liste des 40 paires texte / fond à tenir (4,5:1, ou 3:1 pour un grand titre, une icône et une bordure), en clair et en sombre, teintes translucides comprises (`marque-600/12>clair.craie-100` : `bg-nimba-600/[0.12]` sur le canevas foncé). |
 | `Reglages` | Les choix de la console : palette prête **ou** couleur libre (marque, énergie, température), style de la barre, lueurs ; `theme()` en tire le thème. |
 | `Alertes` | **La** liste des alertes (permis mais déconseillé) : conflit avec un verdict ou une matière, orange d'Orange, terne, criarde, bleu roi, violet froid, gris bleuté. Ne bloquent pas. |
 | `CouleursFixes` | Verdicts et matières, copiés de `app.css` (testé), que les alertes comparent à la marque. |
@@ -272,6 +272,19 @@ lisent pas les variables : passer par `className` (`fill-encre`) ou
 | `crepuscule` | Montagne du couchant (vitrine) |
 | `logo-debut` | Haut du dégradé du logo (le bas est `nimba-600`) |
 | `--ombre` | Teinte de toutes les ombres et de la trame de points |
+
+**Un nouveau couple texte / teinte translucide** de la marque ou de
+l'énergie, plus dur que ceux de la liste, s'ajoute à `Lisibilite` : la
+Mandarine peut passer là où une autre palette ne passe pas.
+
+**Recette des palettes** (lot D) : `npx playwright test --project=palettes`
+ouvre les écrans clés dans les cinq autres palettes, clair et sombre, 360
+et 1366 : contraste (axe), débordement, et une capture par cas à relire
+dans `tests/visuel/captures/palettes/`. À lancer quand une palette, le
+générateur ou un écran clé change (environ trois minutes).
+
+**L'énergie est un or** : éclaircie à la luminosité d'une étoile, une
+couleur orange ou rouge vire au saumon et ressemble au « Faux ».
 
 **Ce qui n'est pas du CSS** (lot C) prend le thème **publié**
 (`ThemeActif::pourTous()`), jamais un brouillon : ces sorties sont gardées

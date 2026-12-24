@@ -70,20 +70,15 @@ final class Generateur
     }
 
     /**
-     * L'énergie qui s'accorde à une marque : l'or de la Mandarine, sauf
-     * quand la marque est elle-même dorée ou jaune (teinte OKLCH entre 60° et
-     * 115°) — alors la mandarine, qui fait le même contraste chaud dans
-     * l'autre sens (c'est la Safran). Une marque très terne garde l'or, un
-     * peu adouci. Suggestion seulement : la console la laisse modifier.
+     * L'énergie qui s'accorde à une marque : l'or de la Mandarine, un peu
+     * adouci pour une marque très terne. Aussi pour une marque dorée : l'or,
+     * bien plus clair, s'en détache, alors qu'un orange éclairci au niveau
+     * d'une étoile vire au saumon, près du « Faux » (lot D, recette de la
+     * Safran). Suggestion seulement : la console la laisse modifier.
      */
     public static function energieSuggeree(string $marque): string
     {
-        [, $c, $h] = Couleur::hex($marque)->versOklch();
-
-        if ($c >= 0.04 && $h >= 60 && $h <= 115) {
-            return Palettes::MARQUE_MANDARINE[500];
-        }
-
+        [, $c] = Couleur::hex($marque)->versOklch();
         $or = Palettes::ENERGIE_MANDARINE[self::REFERENCE_ENERGIE];
 
         if ($c < 0.06) {
@@ -155,6 +150,7 @@ final class Generateur
         $blanc = Couleur::hex('#ffffff');
         $canevas = Couleur::hex($theme->clair['craie-50']);
         $carte = Couleur::hex($theme->clair['card']);
+        $canevasFonce = Couleur::hex($theme->clair['craie-100']);
         $carteSombre = Couleur::hex($theme->sombre['card']);
         $nuit = Couleur::hex($theme->derives['nuit']);
         $encre = Couleur::hex($theme->clair['ink-900']);
@@ -162,9 +158,14 @@ final class Generateur
         $marque = $theme->marque;
         $energie = $theme->energie;
 
+        // Marque vive : une icône blanche dessus.
+        $marque[500] = self::assombrir($marque[500], fn (Couleur $c) => $c->contraste($blanc) >= 3.0);
         // Boutons pleins : blanc dessus.
         $marque[600] = self::assombrir($marque[600], fn (Couleur $c) => $c->contraste($blanc) >= 4.5 && $c->contraste($canevas) >= 3.0);
-        $marque[700] = self::assombrir($marque[700], fn (Couleur $c) => $c->contraste($blanc) >= 4.5 && $c->contraste($canevas) >= 4.5 && $c->contraste($carte) >= 4.5);
+        // Le 700 se lit aussi sur ses propres teintes translucides (badges, pastilles).
+        $badge = Couleur::hex($marque[600])->posee(0.12, $canevasFonce);
+        $pastille = Couleur::hex($marque[500])->posee(0.15, $canevasFonce);
+        $marque[700] = self::assombrir($marque[700], fn (Couleur $c) => $c->contraste($blanc) >= 4.5 && $c->contraste($canevas) >= 4.5 && $c->contraste($carte) >= 4.5 && $c->contraste($badge) >= 4.5 && $c->contraste($pastille) >= 4.5);
         // Accents en sombre : sur la carte sombre, et la nuit posée dessus.
         $marque[400] = self::eclaircir($marque[400], fn (Couleur $c) => $c->contraste($carteSombre) >= 4.5 && $c->contraste($nuit) >= 4.5);
         $marque[300] = self::eclaircir($marque[300], fn (Couleur $c) => $c->contraste($carteSombre) >= 4.5 && $c->contraste($nuit) >= 4.5);
@@ -177,7 +178,7 @@ final class Generateur
 
         return new Theme(
             $theme->nom,
-            self::ordonner($marque, [600, 700, 400, 300, 100]),
+            self::ordonner($marque, [500, 600, 700, 400, 300, 100]),
             self::ordonner($energie, [400, 300, 700, 900]),
             $theme->clair,
             $theme->sombre,
@@ -210,7 +211,8 @@ final class Generateur
 
         while ($l > 0.02 && $l < 0.99) {
             $l += $pas;
-            $couleur = Couleur::oklch($l, $c, $h);
+            // Jugée arrondie en #rrggbb : c'est elle que l'écran montre.
+            $couleur = Couleur::hex(Couleur::oklch($l, $c, $h)->versHex());
 
             if ($suffit($couleur)) {
                 break;

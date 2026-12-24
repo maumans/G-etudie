@@ -45,13 +45,13 @@ final class Palettes
      * Les palettes calculées : couleur de marque, couleur d'énergie,
      * température des neutres (Generateur::TEMPERATURES). Leurs nuances
      * passent toutes les règles de lisibilité (Generateur, testé) ; leur
-     * rendu est relu au lot D (captures).
+     * rendu est relu par tests/visuel/recette-palettes.spec.ts.
      *
      * @var array<string, array{nom: string, marque: string, energie: string, temperature: string}>
      */
     public const CALCULEES = [
         'tomate' => ['nom' => 'Tomate', 'marque' => '#e5432d', 'energie' => '#ffc21a', 'temperature' => 'chaud'],
-        'safran' => ['nom' => 'Safran', 'marque' => '#e09a06', 'energie' => '#f6641b', 'temperature' => 'chaud'],
+        'safran' => ['nom' => 'Safran', 'marque' => '#e09a06', 'energie' => '#ffc21a', 'temperature' => 'chaud'],
         'foret' => ['nom' => 'Forêt', 'marque' => '#2f8a57', 'energie' => '#ffc21a', 'temperature' => 'marque'],
         'lagune' => ['nom' => 'Lagune', 'marque' => '#0e95a0', 'energie' => '#ffb13b', 'temperature' => 'neutre'],
         'cacao' => ['nom' => 'Cacao', 'marque' => '#9a5b34', 'energie' => '#e9b44c', 'temperature' => 'chaud'],

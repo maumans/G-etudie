@@ -321,5 +321,6 @@ php artisan test                 # suite PHP (base de test dédiée)
 npm run test:js                  # Vitest
 npm run build                    # build de production
 npx playwright test              # captures et parcours de bout en bout
+npx playwright test --project=palettes   # écrans clés dans les cinq autres palettes
 npx playwright test --update-snapshots   # après validation visuelle volontaire
 ```

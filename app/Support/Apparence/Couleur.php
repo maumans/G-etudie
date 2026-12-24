@@ -125,6 +125,16 @@ final readonly class Couleur
         return (max($a, $b) + 0.05) / (min($a, $b) + 0.05);
     }
 
+    /** Cette couleur, à `$part` (0 à 1) d'opacité, posée sur un fond : ce que l'écran montre. */
+    public function posee(float $part, self $fond): self
+    {
+        return new self(
+            $this->r * $part + $fond->r * (1 - $part),
+            $this->g * $part + $fond->g * (1 - $part),
+            $this->b * $part + $fond->b * (1 - $part),
+        );
+    }
+
     /** Écart perçu (distance OKLab) : sous 0,02, l'œil ne voit pas la différence. */
     public function ecart(self $autre): float
     {

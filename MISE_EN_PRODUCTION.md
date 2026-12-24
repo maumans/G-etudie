@@ -826,6 +826,16 @@ les reconstruit depuis la base.
   de plus. `npm run build:ssr` comme à chaque déploiement.
 - **Contrôles** : § 9, point 14 ; `A_TESTER.md`, « Apparence, lot C ».
 
+### Apparence personnalisable — lot D, recette des palettes (2026-12-24)
+
+- **Rien de plus** au déploiement.
+- Un thème **déjà publié ou enregistré** garde ses nuances d'avant. Pour
+  prendre les nuances corrigées (Forêt, Lagune, Safran…) : Console ›
+  Apparence, choisir la palette à nouveau, enregistrer, publier. Un ancien
+  thème Forêt ou Lagune de l'historique, ou un brouillon d'avant ce lot,
+  peut être refusé (« ne se lit pas partout ») : même geste. Le thème en
+  ligne, lui, reste en place.
+
 ---
 
 ## 9. Vérifications après la mise en ligne

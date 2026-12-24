@@ -39,7 +39,18 @@ export default defineConfig({
         {
             name: 'ecrans',
             testMatch: /\.spec\.ts/,
-            testIgnore: /parcours-lot(?:[123459]|10|12|13)\.spec\.ts/,
+            testIgnore: [
+                /parcours-lot(?:[123459]|10|12|13)\.spec\.ts/,
+                /recette-palettes\.spec\.ts/,
+            ],
+            dependencies: ['connexion'],
+        },
+        // Recette des palettes (chantier « apparence », lot D) : les écrans
+        // clés dans les cinq autres palettes. À part, car longue ; à lancer
+        // quand une palette, le générateur ou un écran clé change.
+        {
+            name: 'palettes',
+            testMatch: /recette-palettes\.spec\.ts/,
             dependencies: ['connexion'],
         },
         // Crée puis efface une leçon : après les captures, qu'il ne doit pas

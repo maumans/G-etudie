@@ -72,7 +72,7 @@ test('une alerte ne bloque pas : la couleur reste lisible et publiable', functio
 test('l’énergie suggérée s’accorde à la marque', function () {
     expect(Generateur::energieSuggeree('#2f8a57'))->toBe(Palettes::ENERGIE_MANDARINE[400])
         // Une marque dorée prend la mandarine (la Safran).
-        ->and(Generateur::energieSuggeree('#e09a06'))->toBe(Palettes::MARQUE_MANDARINE[500])
+        ->and(Generateur::energieSuggeree('#e09a06'))->toBe('#ffc21a')
         // Une marque presque grise garde un or adouci.
         ->and(Generateur::energieSuggeree('#777777'))->not->toBe(Palettes::ENERGIE_MANDARINE[400]);
 });

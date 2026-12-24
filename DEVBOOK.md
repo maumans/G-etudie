@@ -1,6 +1,6 @@
 # DEVBOOK : N'karamögö · G-Étudie
 
-## 0. Reprise — où en est le projet (mis à jour le 2026-12-24, apparence lot C)
+## 0. Reprise — où en est le projet (mis à jour le 2026-12-24, apparence lot D)
 
 > À lire en premier. Le reste du document décrit le système ; cette section dit
 > **ce qui est fait, ce qui n'est pas encore sûr, et par quoi reprendre**.
@@ -47,10 +47,10 @@
   partage, PDF du rapport d'impact, QR et dessins de la vitrine suivent le
   thème publié. ⚠ **Au déploiement** : retirer de Nginx le bloc
   `location = /manifest.webmanifest` (`MISE_EN_PRODUCTION.md` § 8).
-  **Reste le lot D** : recette des palettes en captures, en commençant par
-  le badge « 33 % d'économie » de la vitrine en Forêt claire (contraste de
-  4,47 au lieu de 4,5 : `nimba-700` sur `nimba-600` à 10 %, une paire que
-  `Lisibilite` ne contrôle pas sur ce fond).
+  **Lot D fait** (point 41) : 18 écrans relus dans les cinq autres
+  palettes, 40 paires de lisibilité au lieu de 31, énergie de Safran
+  corrigée. **Le chantier « apparence » est terminé** ; restent ses
+  contrôles sur vrais téléphones (`A_TESTER.md` § 7 quinquies).
 - **On dit « sujet », plus « annale »** (point 31, décision de Maurice) :
   menus « Sujets », titres « Sujets d'examen », vitrine « Sujets
   corrigés » ; adresses `/eleve/sujets…` et `/contenu/sujets…` (les
@@ -371,9 +371,6 @@
 
 ### Prochaines étapes, par ordre de priorité
 
-0. **Chantier « apparence », lot D** (Claude Code) : recette des six
-   palettes en captures, clair et sombre, avec axe ; ajouter à `Lisibilite`
-   les paires manquantes (badge de la vitrine en Forêt, point 40).
 1. **Maurice : D11** (domaine `nkaramogo.*`, hébergement VPS + CDN) ; puis
    préproduction en HTTPS en suivant la section 12, et contrôles bloqués de
    `A_TESTER.md` (installation, mode avion, déploiement pendant une coupure,
@@ -3355,6 +3352,38 @@ cette question à sa façon. Elle distingue deux notions :
      le lot D).
    - **Pas vérifié ici** : changement d'icône d'une application installée,
      aperçu WhatsApp réel (`A_TESTER.md` § 7 quinquies).
+
+41. [x] **Apparence personnalisable — lot D : recette des palettes**
+   (2026-12-24)
+   - **Constat** : `Lisibilite` ne contrôlait que des fonds pleins, alors
+     que l'interface pose la marque sur ses propres teintes translucides
+     (badges, pastilles, icônes). En Forêt et Lagune, ces textes tombaient
+     à 4,35 et les icônes blanches sur `nimba-500` à 2,72 (Safran et Cacao
+     juste sous 3). Le générateur jugeait la couleur calculée, pas son
+     arrondi `#rrggbb` : un cyan libre passait à 4,48. L'énergie de Safran
+     (mandarine éclaircie) sortait en **saumon**, près du « Faux ».
+   - **Décision** : neuf paires de plus (40), avec une écriture pour les
+     teintes translucides (`Couleur::posee`) ; le générateur corrige aussi
+     `nimba-500` et `nimba-700` et juge la couleur arrondie ; énergie de
+     Safran et énergie suggérée d'une marque dorée = l'or. Mandarine
+     inchangée. Recette rejouable : projet Playwright `palettes`
+     (`recette-palettes.spec.ts`), qui remplace la feuille du thème comme
+     le fait une publication, sans rien publier.
+   - **Écart** : la suggestion « mandarine pour une marque dorée » (point
+     39) est abandonnée. Un thème enregistré avant ce lot garde ses
+     nuances, et peut être refusé à la remise en ligne
+     (`MISE_EN_PRODUCTION.md` § 8, lot D).
+   - **Preuve** : 18 écrans × 5 palettes × clair et sombre × 360 et 1366
+     = 360 cas, aucun défaut de contraste (axe), rien ne déborde ; avec
+     l'ancien vert, la recette échoue bien sur le badge des tarifs. Pest
+     `ThemeTest` (12 couleurs libres × 3 températures lisibles et
+     ordonnées, énergie jamais proche du « Faux ») ; **891 Pest sur 892**
+     (`RenduServeurTest`, `vp dev` lancé, comme au point 38) ; Vitest 439 ;
+     Larastan, Pint, `tsc`, `vp check` verts. Planches relues : accueil
+     élève, cours, abonnement, culture, enseignant, back-office, console,
+     connexion, vitrine, catalogue. Les dessins de la vitrine restent en
+     Mandarine dans cette recette (seule la feuille change) : ils ont été
+     relus au point 40.
 
 *(Claude Code ajoute ici un point numéroté par lot ou par décision : le constat,
 la décision, la preuve — tests ajoutés et nombre total de tests passants.)*
