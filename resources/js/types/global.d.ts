@@ -28,6 +28,15 @@ declare module '@inertiajs/core' {
             sidebarOpen: boolean;
             /** Lot 10 : le quota du jour du tuteur (élèves seulement). */
             tuteur: QuotaTuteur | null;
+            /**
+             * Chantier « apparence » : empreinte du thème actif, style de la
+             * barre du personnel, aperçu d'un brouillon en cours.
+             */
+            apparence?: {
+                version: string;
+                barre: 'espace' | 'encre' | 'claire' | 'teintee';
+                apercu: boolean;
+            };
             [key: string]: unknown;
         };
     }

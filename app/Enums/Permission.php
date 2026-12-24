@@ -99,6 +99,13 @@ enum Permission: string
     case ConsoleTerrain = 'console.terrain';
 
     /**
+     * Chantier « apparence », lot B : Console › Apparence — choisir les
+     * couleurs du thème, les publier, revenir à un thème précédent.
+     * Superadmin seul (décision de Maurice, 2026-12-24).
+     */
+    case ConsoleApparence = 'console.apparence';
+
+    /**
      * Lot 14 : envoyer le diagnostic de son appareil et les erreurs qu'il a
      * captées (`diagnostic.envoyer`, `erreurs.signaler`). Élève seulement : la
      * file d'opérations ne tourne que pour lui (HORS_LIGNE.md A.2).

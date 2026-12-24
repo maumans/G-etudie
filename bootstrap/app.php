@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ApercuApparence;
 use App\Http\Middleware\CompteDesactive;
 use App\Http\Middleware\FigerHorlogeDemo;
 use App\Http\Middleware\HandleAppearance;
@@ -45,6 +46,8 @@ return Application::configure(basePath: dirname(__DIR__))
             FigerHorlogeDemo::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
+            // Chantier « apparence » : l'aperçu d'un brouillon n'est gardé nulle part.
+            ApercuApparence::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

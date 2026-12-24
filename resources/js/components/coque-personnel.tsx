@@ -24,6 +24,7 @@ import {
 } from '@/components/ui/feuille';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { useDeconnexion } from '@/hooks/use-deconnexion';
+import { FONDS_BARRE, styleBarre } from '@/lib/barre-personnel';
 import { cn } from '@/lib/utils';
 import { edit as monCompte } from '@/routes/compte/profil';
 import { accueil as accueilConsole } from '@/routes/console';
@@ -75,9 +76,10 @@ const ESPACES: Record<
 /**
  * Coque commune au back-office contenu et à la console plateforme
  * (DESIGN.md § 7) : barre latérale dense à partir de 1024 px, barre du haut et
- * menu en feuille en dessous. `sombre` : barre toujours sombre, quel que soit
- * le thème — le signal permanent qu'on est dans la console, au-dessus des
- * écoles.
+ * menu en feuille en dessous. `sombre` : barre sombre quel que soit le
+ * thème clair ou sombre — le signal qu'on est dans la console, au-dessus
+ * des écoles — tant que Console › Apparence garde « Par espace » ; un autre
+ * style choisi là vaut pour tous les espaces (`lib/barre-personnel.ts`).
  */
 export function CoquePersonnel({
     espace,
@@ -94,6 +96,8 @@ export function CoquePersonnel({
     children: ReactNode;
 }) {
     const accueil = entrees[0];
+    const fond =
+        FONDS_BARRE[styleBarre(usePage().props.apparence?.barre, sombre)];
     const navigation = (
         <nav aria-label={espace} className="grid gap-0.5">
             {entrees.map((entree) => (
@@ -112,9 +116,7 @@ export function CoquePersonnel({
             <aside
                 className={cn(
                     'sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-6 border-r px-3 pt-4 pb-3 lg:flex',
-                    sombre
-                        ? 'dark bg-barre-sombre text-ink-900'
-                        : 'bg-background',
+                    fond,
                 )}
             >
                 <div className="shrink-0">
@@ -132,9 +134,9 @@ export function CoquePersonnel({
                 <header
                     className={cn(
                         'sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b px-3 lg:hidden',
-                        sombre
-                            ? 'dark bg-barre-sombre text-ink-900'
-                            : 'bg-background/85 backdrop-blur-md',
+                        fond === FONDS_BARRE.claire
+                            ? 'bg-background/85 backdrop-blur-md'
+                            : fond,
                     )}
                 >
                     <EnTete espace={espace} accueil={accueil} />

@@ -447,26 +447,41 @@
 
 /* Halo de la marque derrière un héros (vitrine, connexion) : dégradés CSS,
    zéro octet téléchargé. Lumière pêche en haut à droite, touche de soleil à
-   gauche — l'ambiance chaude des références. */
+   gauche — l'ambiance chaude des références.
+   Intensité : `--lueur-halo` et `--lueur-halo-soleil`, réglées par le thème
+   (Console › Apparence, « Lueurs » ; App\Support\Apparence\Theme::LUEURS). */
 @utility halo-marque {
     background-image:
         radial-gradient(
             55% 60% at 85% 0%,
-            color-mix(in srgb, var(--color-nimba-300) 45%, transparent),
+            color-mix(
+                in srgb,
+                var(--color-nimba-300) var(--lueur-halo, 45%),
+                transparent
+            ),
             transparent 70%
         ),
         radial-gradient(
             45% 45% at 5% 15%,
-            color-mix(in srgb, var(--color-soleil-300) 22%, transparent),
+            color-mix(
+                in srgb,
+                var(--color-soleil-300) var(--lueur-halo-soleil, 22%),
+                transparent
+            ),
             transparent 70%
         );
 }
 
-/* Ambiance des espaces connectés : une lueur pêche discrète en haut de page. */
+/* Ambiance des espaces connectés : une lueur pêche discrète en haut de page
+   (intensité : `--lueur-ambiance`, réglée par le thème). */
 @utility fond-ambiance {
     background-image: radial-gradient(
         70% 320px at 75% 0%,
-        color-mix(in srgb, var(--color-nimba-300) 22%, transparent),
+        color-mix(
+            in srgb,
+            var(--color-nimba-300) var(--lueur-ambiance, 22%),
+            transparent
+        ),
         transparent 75%
     );
     background-repeat: no-repeat;

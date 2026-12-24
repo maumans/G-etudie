@@ -791,6 +791,26 @@ les reconstruit depuis la base.
   Android prend la couleur des boutons. Le manifeste et les icônes de
   l'application installée restent mandarine jusqu'au lot C.
 
+### Apparence personnalisable — lot B, Console › Apparence (2026-12-24)
+
+- **Une seule fois** : `migrate` (table `themes_apparence`), puis
+  `db:seed` (permission `console.apparence`, donnée à l'administrateur
+  plateforme). Les deux font déjà partie de chaque déploiement (§ 5).
+- **`.env`** : rien de plus. `APPARENCE_PALETTE` ne compte plus qu'avant la
+  première publication depuis la console ; ensuite le thème publié
+  l'emporte.
+- **Cache** : le thème publié est gardé dans le cache de Laravel
+  (`apparence.theme_publie`, vidé à chaque publication). Un
+  `php artisan cache:clear` est sans danger : il est relu de la base.
+- **Nginx** : la feuille `/apparence/theme.css?v=…` est servie par
+  Laravel (pas un fichier de `public/`), avec `Cache-Control: public,
+  max-age=31536000, immutable` quand l'empreinte est la bonne ; rien à
+  configurer.
+- **File, planificateur, rendu serveur, dépendances** : rien de plus. Une
+  publication ne demande ni build, ni relance du processus SSR : les
+  couleurs sont posées par le HTML de Laravel.
+- **Contrôles** : § 9, point 13 ; `A_TESTER.md`, « Apparence, lot B ».
+
 ---
 
 ## 9. Vérifications après la mise en ligne
@@ -859,6 +879,14 @@ Dans un navigateur, en HTTPS :
    affiche un code de six caractères ; Console › Terrain › Diagnostics,
    chercher ce code → la ligne de l'appareil. « Donner mon avis » → l'avis
    apparaît dans Console › Terrain › Avis des élèves.
+
+13. (Apparence, lot B) Avec le compte administrateur : Console › Apparence
+   s'ouvre, « Aucune alerte » sur la palette en ligne. Choisir une autre
+   palette → l'aperçu change ; « Voir le site avec ce brouillon » → la
+   vitrine dans ces couleurs avec le bandeau « Aperçu du brouillon » ;
+   dans une fenêtre privée, la vitrine garde les couleurs publiées.
+   « Quitter l'aperçu ». Ne publier que si l'on veut vraiment changer de
+   thème (le brouillon reste, invisible de tous les autres comptes).
 
 Puis dérouler les contrôles « bloqués tant que le domaine HTTPS n'existe
 pas » de `A_TESTER.md` (vrais téléphones, mode avion, deux profils,

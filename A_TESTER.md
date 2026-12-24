@@ -889,6 +889,34 @@
 - En cas d'échec, relever : heure, capture, la ligne de la console.
 - État : à faire (après D11)
 
+## 7 quinquies. Apparence (chantier du 2026-12-24)
+
+### [Apparence, lot B] Un thème publié atteint un vrai téléphone
+- Pourquoi : la publication doit changer les couleurs d'un téléphone déjà
+  ouvert à sa navigation suivante, et d'un téléphone hors ligne à son
+  retour en ligne — sans jamais lui laisser un brouillon.
+- Matériel : un Android d'entrée de gamme, l'application installée, un
+  compte élève de test ; la console sur un ordinateur (compte
+  administrateur).
+- Comment le provoquer : sur le téléphone, ouvrir l'accueil élève et le
+  laisser ouvert. Sur l'ordinateur, Console › Apparence : choisir une
+  autre palette, « Voir le site avec ce brouillon », puis « Quitter
+  l'aperçu » ; vérifier le téléphone. Puis « Publier ». Sur le téléphone,
+  toucher un lien. Enfin mode avion, recharger une page jamais copiée,
+  couper le mode avion, recharger.
+- Quoi observer : pendant l'aperçu, le téléphone garde les couleurs
+  publiées ; après « Publier », le lien touché ouvre une page aux
+  nouvelles couleurs sans rechargement complet, et la barre du navigateur
+  change de couleur ; la page de repli hors ligne prend les nouvelles
+  couleurs après la mise à jour du service worker ; « Remettre en ligne »
+  le thème précédent depuis l'historique ramène les anciennes couleurs de
+  la même façon.
+- En cas d'échec, relever : heure, captures du téléphone et de la console,
+  `view-source:` de la page (attribut `data-version` de
+  `<style id="theme">`), état du service worker (« Mon compte ›
+  Appareils »).
+- État : à faire (après D11)
+
 ## 8. Vérifications visuelles reportées (Playwright indisponible)
 
 *(aucune entrée)*

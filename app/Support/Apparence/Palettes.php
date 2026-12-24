@@ -83,6 +83,20 @@ final class Palettes
             : Generateur::theme($palette['nom'], $palette['marque'], $palette['energie'], $palette['temperature']);
     }
 
+    /**
+     * Les trois choix de chaque palette prête, Mandarine comprise (ses
+     * couleurs de référence : nimba-500 et soleil-400), pour la console.
+     *
+     * @return array<string, array{nom: string, marque: string, energie: string, temperature: string}>
+     */
+    public static function choix(): array
+    {
+        return [
+            self::MANDARINE => ['nom' => 'Mandarine', 'marque' => self::MARQUE_MANDARINE[500], 'energie' => self::ENERGIE_MANDARINE[400], 'temperature' => 'chaud'],
+            ...self::CALCULEES,
+        ];
+    }
+
     /** @return list<string> */
     public static function cles(): array
     {

@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use App\Enums\Espace;
 use App\Enums\Permission;
 use App\Services\Tuteur\TuteurService;
+use App\Support\Apparence\ThemeActif;
 use App\Support\DroitsAbonne;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -86,6 +87,15 @@ class HandleInertiaRequests extends Middleware
                 : null,
             // Lot 7 (HL-D9) : ordinateur partagé, rien n'est gardé sur l'appareil.
             'appareil_partage' => $user !== null && $request->hasSession() && $request->session()->get(OrdinateurPartage::CLE) === true,
+            // Chantier « apparence », lot B : l'empreinte du thème (une page
+            // déjà ouverte change de couleurs à la navigation suivante quand
+            // un thème est publié, resources/js/lib/theme-diffuse.ts), le
+            // style de la barre du personnel, et l'aperçu du brouillon.
+            'apparence' => fn () => [
+                'version' => ThemeActif::courant()->version(),
+                'barre' => ThemeActif::courant()->barre,
+                'apercu' => $user !== null && ThemeActif::apercuActif(),
+            ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

@@ -55,6 +55,9 @@ class JournalAcces
         'rapport_impact.exporte' => 'Rapport d\'impact exporté (PDF)',
         'compte.desactive' => 'Compte du personnel désactivé',
         'compte.reactive' => 'Compte du personnel réactivé',
+        // Chantier « apparence », lot B.
+        'apparence.publiee' => 'Thème de couleurs publié',
+        'apparence.restauree' => 'Thème de couleurs précédent remis en ligne',
     ];
 
     public static function libelle(string $action): string
@@ -74,7 +77,7 @@ class JournalAcces
             'abonnement', 'code', 'lot_codes', 'licence' => 'argent',
             'parent', 'etablissement', 'groupe' => 'organisation',
             'fil' => 'communaute',
-            'rapport_impact' => 'console',
+            'rapport_impact', 'apparence' => 'console',
             default => 'compte',
         };
     }

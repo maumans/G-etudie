@@ -1,6 +1,6 @@
 # DEVBOOK : N'karamögö · G-Étudie
 
-## 0. Reprise — où en est le projet (mis à jour le 2026-12-24, apparence lot A)
+## 0. Reprise — où en est le projet (mis à jour le 2026-12-24, apparence lot B)
 
 > À lire en premier. Le reste du document décrit le système ; cette section dit
 > **ce qui est fait, ce qui n'est pas encore sûr, et par quoi reprendre**.
@@ -35,9 +35,17 @@
   l'interface passent par des jetons ; un moteur
   (`app/Support/Apparence`) calcule un thème complet et lisible à partir
   d'une couleur ; six palettes prêtes (Mandarine, l'actuelle, et Tomate,
-  Safran, Forêt, Lagune, Cacao) ; choix par `APPARENCE_PALETTE` en
-  attendant la console. **À reprendre par le lot B** : Console ›
-  Apparence (DESIGN.md § 2.6, « Chantier en cours »).
+  Safran, Forêt, Lagune, Cacao). **Lot B fait** (point 39) : **Console ›
+  Apparence** (superadmin seul) — palette prête ou couleur libre, énergie
+  suggérée, neutres, style de la barre du personnel, lueurs ; aperçu clair
+  et sombre recalculé par le serveur ; lisibilité imposée, alertes
+  (verdicts, matières, orange d'Orange, interdits de la DA) ; « voir le
+  site avec ce brouillon » ; publication journalisée ; historique avec
+  retour en un clic. `APPARENCE_PALETTE` ne sert plus qu'avant la première
+  publication. **À reprendre par le lot C** : ce qui n'est pas du CSS
+  (manifeste, icônes PWA, favicon, cartes de partage canvas et GD, PDF du
+  rapport d'impact, QR 2FA, illustrations SVG de la vitrine), puis le
+  lot D (recette des palettes en captures).
 - **On dit « sujet », plus « annale »** (point 31, décision de Maurice) :
   menus « Sujets », titres « Sujets d'examen », vitrine « Sujets
   corrigés » ; adresses `/eleve/sujets…` et `/contenu/sujets…` (les
@@ -3212,6 +3220,92 @@ cette question à sa façon. Elle distingue deux notions :
      entièrement vertes, logo compris. Constat pour le lot B : une marque
      verte se confond avec le vert « Juste » des corrections → l'alerte de
      conflit est nécessaire.
+
+39. [x] **Apparence personnalisable — lot B : Console › Apparence**
+   (2026-12-24 ; décisions de Maurice : superadmin seul, verdicts et
+   matières fixes avec alertes de conflit, interdits de la DA en alertes,
+   lisibilité imposée ; puis, au plan du lot : **un seul brouillon
+   partagé**, **barre pour tous les espaces du personnel**, **diffusion à
+   la navigation suivante**, **lueurs = halos seulement**)
+   - **Constat** : le lot A choisissait la palette dans `.env` ; rien ne
+     permettait à Maurice de l'essayer, de la voir partout, de la publier
+     ni de revenir en arrière. Une marque verte se confondait avec
+     « Juste » sans que rien ne le dise.
+   - **Décision** :
+     1. **Stockage** : table `themes_apparence` (`brouillon` unique,
+        `publie` unique, `archive` = historique) ; `nuances` figées à
+        l'enregistrement (une amélioration du générateur ne change pas un
+        thème en ligne). Seule porte d'écriture : `ApparenceService`
+        (enregistrer, publier, restaurer). Permission `console.apparence`
+        (superadmin). Journal : `apparence.publiee`, `apparence.restauree`.
+     2. **`ThemeActif`** : aperçu du brouillon (drapeau de session +
+        permission revérifiée) → thème publié (cache `rememberForever`,
+        oublié à chaque publication) → `config('apparence.palette')` →
+        Mandarine ; base absente → configuration, sans erreur.
+        `pourTous()` (sans aperçu) pour la page de repli du service worker.
+     3. **Réglages** (`Reglages`) : palette prête **ou** couleur libre,
+        énergie (`Generateur::energieSuggeree` : l'or, ou la mandarine pour
+        une marque dorée), température ; **barre** (`espace` / `encre` /
+        `claire` / `teintee`, prop partagée `apparence.barre`, lue par
+        `CoquePersonnel` via `lib/barre-personnel.ts`) ; **lueurs**
+        (`--lueur-halo`, `--lueur-halo-soleil`, `--lueur-ambiance`, lues
+        par `halo-marque` et `fond-ambiance`).
+     4. **Alertes** : une seule autorité, `App\Support\Apparence\Alertes`
+        (couleurs fixes copiées dans `CouleursFixes`, testées contre
+        `app.css`). Seuils réglés pour que la Mandarine n'en ait aucune ;
+        Forêt (Juste, Biologie), Lagune (Physique, Biologie), Tomate (Faux),
+        Safran et Cacao (Indice, Histoire) en ont, à raison. Elles ne
+        bloquent pas ; la lisibilité bloque, revérifiée par le service.
+     5. **Aperçu en direct** : la page se redemande elle-même
+        (`only: ['etat']`, visite asynchrone, 250 ms après le dernier
+        changement) ; le serveur renvoie variables, manques, alertes.
+        L'aperçu pose les variables sur deux cadres (`clair`, `dark`) avec
+        les composants réels (boutons, jauge, verdicts, étoiles, matières,
+        héros à halo, panneau de connexion, barre).
+     6. **Voir le site avec ce brouillon** : `Inertia::location('/')`
+        (chargement complet : les couleurs et le bandeau sont posés par
+        `app.blade.php`) ; bandeau hors React sur toutes les pages, avec
+        « Quitter l'aperçu ». Pendant l'aperçu, `Cache-Control: no-store`
+        (`ApercuApparence`) et le service worker ne range pas une réponse
+        `no-store` : aucune copie hors ligne ne garde un thème non publié.
+     7. **Diffusion** : prop partagée `apparence.version` (empreinte de la
+        feuille) ; `lib/theme-diffuse.ts` compare avec
+        `<style id="theme" data-version>` à chaque navigation et charge
+        `/apparence/theme.css?v=…` (publique, gardée un an par empreinte).
+        Hors ligne : on garde les couleurs actuelles. La page de repli
+        change avec le thème publié, donc le script du service worker aussi.
+   - **Écarts** : `Theme::depuisTableau` remet les nuances dans l'ordre des
+     constantes — MySQL range les clés d'un objet JSON à sa façon, et un
+     thème relu était refusé (trouvé par les tests). Libellés courts dans
+     les segments (« Par espace », « Gris doux ») : à 360 px les libellés
+     longs passaient sur deux lignes. Le bouton « Voir le site » lançait
+     d'abord une visite Inertia : le bandeau, posé par Blade, n'apparaissait
+     pas → chargement complet ; et l'aperçu différé annulait la
+     publication lancée juste après → visite asynchrone, minuterie vidée.
+   - **Preuve** : Pest `Feature/Apparence/ConsoleApparenceTest` (porte
+     d'entrée réelle, aperçu sur rechargement partiel en en-têtes Inertia,
+     choix mal formés, enregistrer → publier → toutes les pages, la page
+     de repli et `theme.css` suivent, journal ; publication sans brouillon
+     refusée ; **thème illisible refusé** ; historique et restauration
+     journalisée ; cache vidé ; aperçu visible du seul administrateur,
+     `no-store`, repli jamais touché ; permission perdue → plus d'aperçu ;
+     **403** pour les six autres rôles, visiteur → connexion, **404** sur
+     un thème inconnu ; validation ; couleur libre ; base absente) et
+     `Unit/Apparence/AlertesTest` (couleurs fixes = `app.css`, Mandarine
+     sans alerte, conflits des palettes, interdits, énergie suggérée,
+     palette prioritaire, relecture JSON réordonnée, lueurs) ; Vitest
+     `theme-diffuse` (5). **847 Pest sur 848** (le dernier,
+     `RenduServeurTest`, échoue seulement parce que `vp dev` tournait,
+     comme au point 38) ; Vitest 433 ; Larastan, Pint, `tsc`, `vp check`,
+     build verts. **Captures** `tests/visuel/ecrans-apparence.spec.ts` :
+     Console › Apparence (Mandarine, puis Forêt choisie avec ses deux
+     alertes) en 360 / 768 / 1366, clair et sombre, axe sans violation
+     sérieuse, rien ne déborde. Vu et corrigé : entrée active de la barre
+     encre illisible dans le cadre clair (les variantes `dark:` ne jouent
+     pas sous `.clair` → classes sombres écrites). Vu aussi dans le
+     navigateur : brouillon Cacao + barre teintée → vitrine et back-office
+     en Cacao avec le bandeau, « Quitter l'aperçu » ramène à la console ;
+     brouillon d'essai effacé ensuite.
 
 *(Claude Code ajoute ici un point numéroté par lot ou par décision : le constat,
 la décision, la preuve — tests ajoutés et nombre total de tests passants.)*

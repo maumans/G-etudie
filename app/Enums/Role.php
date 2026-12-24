@@ -80,7 +80,7 @@ enum Role: string
                 Permission::ImporterAnnales,
                 Permission::TraiterSignalements,
                 Permission::LireJournalTuteur,
-                ...($this === self::Superadmin ? [Permission::EspaceConsole, Permission::GererCodes, Permission::VoirPaiements, Permission::VoirCoutsTuteur, Permission::AdministrerEtablissements, Permission::VoirImpact, Permission::LireJournalAcces, Permission::AdministrerComptes, Permission::ConsoleTerrain] : []),
+                ...($this === self::Superadmin ? [Permission::EspaceConsole, Permission::GererCodes, Permission::VoirPaiements, Permission::VoirCoutsTuteur, Permission::AdministrerEtablissements, Permission::VoirImpact, Permission::LireJournalAcces, Permission::AdministrerComptes, Permission::ConsoleTerrain, Permission::ConsoleApparence] : []),
             ],
         };
 

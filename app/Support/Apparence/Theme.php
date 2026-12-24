@@ -43,6 +43,25 @@ final readonly class Theme
     public const DERIVES = ['encre', 'nuit', 'barre-sombre', 'crepuscule', 'logo-debut', 'ombre'];
 
     /**
+     * Style de la barre latérale du personnel (Console › Apparence) :
+     * `espace` = comme à l'origine (sombre dans la console, claire ailleurs) ;
+     * `encre` = sombre partout ; `claire` = claire partout ; `teintee` =
+     * claire, teintée de la marque.
+     */
+    public const BARRES = ['espace', 'encre', 'claire', 'teintee'];
+
+    /**
+     * Intensité des lueurs de fond (`halo-marque`, `fond-ambiance`) : la part
+     * de couleur de chaque dégradé, en %. Les surfaces pleines de la marque
+     * gardent leur relief (décision de Maurice, 2026-12-24).
+     */
+    public const LUEURS = [
+        'aucune' => ['halo' => 0, 'halo-soleil' => 0, 'ambiance' => 0],
+        'douce' => ['halo' => 45, 'halo-soleil' => 22, 'ambiance' => 22],
+        'marquee' => ['halo' => 65, 'halo-soleil' => 34, 'ambiance' => 36],
+    ];
+
+    /**
      * @param  array<int, string>  $marque  pas => #rrggbb
      * @param  array<int, string>  $energie
      * @param  array<string, string>  $clair  neutre => #rrggbb
@@ -56,7 +75,17 @@ final readonly class Theme
         public array $clair,
         public array $sombre,
         public array $derives,
+        public string $barre = 'espace',
+        public string $lueurs = 'douce',
     ) {
+        if (! in_array($barre, self::BARRES, true)) {
+            throw new InvalidArgumentException("Thème « {$nom} » : barre inconnue « {$barre} ».");
+        }
+
+        if (! array_key_exists($lueurs, self::LUEURS)) {
+            throw new InvalidArgumentException("Thème « {$nom} » : lueurs inconnues « {$lueurs} ».");
+        }
+
         foreach ([
             'marque' => [array_keys($marque), self::PAS_MARQUE],
             'energie' => [array_keys($energie), self::PAS_ENERGIE],
@@ -81,6 +110,34 @@ final readonly class Theme
      */
     public function css(): string
     {
+        $variables = $this->variables();
+
+        return self::bloc(':root', $variables['communes'])
+            .self::bloc(':root,.clair', $variables['clair'])
+            .self::bloc('.dark', $variables['sombre']);
+    }
+
+    /**
+     * La feuille posée en tête du HTML (`<style id="theme">`) et servie par
+     * `/apparence/theme.css` : les variables, puis le fond du canevas, qui
+     * vaut avant que le CSS de l'application soit chargé.
+     */
+    public function feuille(): string
+    {
+        return $this->css()
+            ."html{background-color:{$this->clair['craie-50']}}html.dark{background-color:{$this->sombre['craie-50']}}";
+    }
+
+    /**
+     * Les variables CSS par racine : `communes` (marque, énergie, dérivées,
+     * lueurs), `clair` et `sombre` (neutres). `css()` les rend en feuille ;
+     * l'aperçu de Console › Apparence les pose sur un cadre (`style`), pour
+     * montrer un thème sans changer celui de la page.
+     *
+     * @return array{communes: array<string, string>, clair: array<string, string>, sombre: array<string, string>}
+     */
+    public function variables(): array
+    {
         $communes = [];
 
         foreach ($this->marque as $pas => $hex) {
@@ -95,14 +152,75 @@ final readonly class Theme
             $communes[$nom === 'ombre' ? '--ombre' : "--color-{$nom}"] = $hex;
         }
 
+        foreach (self::LUEURS[$this->lueurs] as $nom => $part) {
+            $communes["--lueur-{$nom}"] = "{$part}%";
+        }
+
         $neutres = fn (array $valeurs): array => array_combine(
             array_map(fn (string $nom) => "--{$nom}", array_keys($valeurs)),
             array_values($valeurs),
         );
 
-        return self::bloc(':root', $communes)
-            .self::bloc(':root,.clair', $neutres($this->clair))
-            .self::bloc('.dark', $neutres($this->sombre));
+        return [
+            'communes' => $communes,
+            'clair' => $neutres($this->clair),
+            'sombre' => $neutres($this->sombre),
+        ];
+    }
+
+    /** Le même thème, avec un autre style de barre et d'autres lueurs. */
+    public function habille(string $barre, string $lueurs, ?string $nom = null): self
+    {
+        return new self($nom ?? $this->nom, $this->marque, $this->energie, $this->clair, $this->sombre, $this->derives, $barre, $lueurs);
+    }
+
+    /**
+     * Le thème en tableau (stockage d'un thème publié : ses nuances sont
+     * figées, une amélioration du générateur ne change pas un thème en
+     * ligne).
+     *
+     * @return array{nom: string, marque: array<int, string>, energie: array<int, string>, clair: array<string, string>, sombre: array<string, string>, derives: array<string, string>, barre: string, lueurs: string}
+     */
+    public function versTableau(): array
+    {
+        return [
+            'nom' => $this->nom,
+            'marque' => $this->marque,
+            'energie' => $this->energie,
+            'clair' => $this->clair,
+            'sombre' => $this->sombre,
+            'derives' => $this->derives,
+            'barre' => $this->barre,
+            'lueurs' => $this->lueurs,
+        ];
+    }
+
+    /** @param  array<string, mixed>  $tableau */
+    public static function depuisTableau(array $tableau): self
+    {
+        // Remis dans l'ordre des constantes : JSON rend les clés numériques
+        // en chaînes, et MySQL range les clés d'un objet JSON à sa façon.
+        $ordonner = fn (array $partie, array $cles): array => array_combine(
+            $cles,
+            array_map(fn (int|string $cle) => $partie[$cle] ?? $partie[(string) $cle] ?? throw new InvalidArgumentException("Thème stocké incomplet : nuance « {$cle} » absente."), $cles),
+        );
+
+        return new self(
+            (string) $tableau['nom'],
+            $ordonner($tableau['marque'], self::PAS_MARQUE),
+            $ordonner($tableau['energie'], self::PAS_ENERGIE),
+            $ordonner($tableau['clair'], self::NEUTRES),
+            $ordonner($tableau['sombre'], self::NEUTRES),
+            $ordonner($tableau['derives'], self::DERIVES),
+            (string) ($tableau['barre'] ?? 'espace'),
+            (string) ($tableau['lueurs'] ?? 'douce'),
+        );
+    }
+
+    /** Empreinte du rendu : change dès qu'une couleur ou un réglage change. */
+    public function version(): string
+    {
+        return substr(hash('xxh128', $this->feuille()), 0, 12);
     }
 
     /** La couleur des boutons pleins (`nimba-600`) : barre du navigateur, icônes. */

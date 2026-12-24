@@ -319,6 +319,11 @@ async function ranger(adresse, inertia, partiel, reponse) {
         return;
     }
 
+    // Aperçu d'un brouillon de thème (Console › Apparence) : jamais gardé.
+    if ((reponse.headers.get('Cache-Control') ?? '').includes('no-store')) {
+        return;
+    }
+
     if (inertia && reponse.headers.get('X-Inertia') !== 'true') {
         return;
     }

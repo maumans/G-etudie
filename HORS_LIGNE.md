@@ -1657,6 +1657,17 @@ hors ligne ; les packs viennent ensuite.
     (301). Le type d'élément de pack reste `annale` (nom interne : un pack
     déjà téléchargé reste lisible).
 
+40. **2026-12-24 — Le service worker ne range plus une réponse `no-store`
+    (apparence, lot B).** Pendant « voir le site avec ce brouillon »
+    (Console › Apparence), chaque page porte `Cache-Control: no-store` :
+    `ranger` (A.3.7) la refuse, pour qu'aucune copie hors ligne ne garde
+    un thème non publié. La page de repli est toujours rendue avec le
+    thème publié (`ThemeActif::pourTous()`), jamais avec l'aperçu. Un
+    thème publié atteint un téléphone : à sa navigation suivante en ligne
+    (prop `apparence.version`, feuille `/apparence/theme.css`), et dans la
+    page de repli à la mise à jour du service worker ; hors ligne, la page
+    garde ses couleurs (DEVBOOK point 39).
+
 ## B.6 Points de vigilance
 
 - **Changement de profil et requêtes concurrentes** (lot 7) : le

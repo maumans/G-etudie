@@ -70,6 +70,32 @@ final class Generateur
     }
 
     /**
+     * L'énergie qui s'accorde à une marque : l'or de la Mandarine, sauf
+     * quand la marque est elle-même dorée ou jaune (teinte OKLCH entre 60° et
+     * 115°) — alors la mandarine, qui fait le même contraste chaud dans
+     * l'autre sens (c'est la Safran). Une marque très terne garde l'or, un
+     * peu adouci. Suggestion seulement : la console la laisse modifier.
+     */
+    public static function energieSuggeree(string $marque): string
+    {
+        [, $c, $h] = Couleur::hex($marque)->versOklch();
+
+        if ($c >= 0.04 && $h >= 60 && $h <= 115) {
+            return Palettes::MARQUE_MANDARINE[500];
+        }
+
+        $or = Palettes::ENERGIE_MANDARINE[self::REFERENCE_ENERGIE];
+
+        if ($c < 0.06) {
+            [$lOr, $cOr, $hOr] = Couleur::hex($or)->versOklch();
+
+            return Couleur::oklch($lOr, $cOr * 0.7, $hOr)->versHex();
+        }
+
+        return $or;
+    }
+
+    /**
      * Fonction qui porte une couleur du gabarit vers la nouvelle teinte :
      * même luminosité, teinte décalée d'autant que la référence, saturation
      * dans la même proportion.

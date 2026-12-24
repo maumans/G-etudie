@@ -4,6 +4,7 @@ use App\Enums\Permission;
 use App\Http\Controllers\AiguillageController;
 use App\Http\Controllers\AnciennesAdressesController;
 use App\Http\Controllers\Contenu\TableauDeBordController as ContenuTableauDeBordController;
+use App\Http\Controllers\ThemeCssController;
 use App\Http\Controllers\Vitrine\PartageController;
 use App\Http\Controllers\Vitrine\PlanSiteController;
 use App\Http\Controllers\Vitrine\RobotsController;
@@ -21,6 +22,8 @@ Route::get('sujets/{slug}', [SujetPublicController::class, 'show'])
     ->name('vitrine.sujets.show');
 Route::get('sitemap.xml', PlanSiteController::class)->name('plan-site');
 Route::get('robots.txt', RobotsController::class)->name('robots');
+// Chantier « apparence », lot B : les couleurs du thème actif, pour une page déjà ouverte.
+Route::get('apparence/theme.css', ThemeCssController::class)->name('apparence.theme');
 Route::get('partage/n-karamogo.png', [PartageController::class, 'generale'])->name('partage.image.generale');
 Route::get('partage/sujets/{slug}.png', [PartageController::class, 'sujet'])
     ->where('slug', '[a-z0-9-]+')

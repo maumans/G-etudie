@@ -5,7 +5,7 @@
     Couleurs du thème actif (App\Support\Apparence) : la page est copiée dans
     le service worker, qui change donc avec le thème.
 --}}
-@php($theme = \App\Support\Apparence\ThemeActif::courant())
+@php($theme = \App\Support\Apparence\ThemeActif::pourTous())
 <!DOCTYPE html>
 <html lang="fr">
 <head>

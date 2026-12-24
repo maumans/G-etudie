@@ -11,7 +11,7 @@ use Symfony\Component\Finder\Finder;
 test('la page porte les couleurs du thème actif et la barre du navigateur suit', function () {
     $html = $this->get('/')->assertOk()->getContent();
 
-    expect($html)->toContain('<style id="theme">:root{--color-nimba-50:#fef4f1;')
+    expect($html)->toContain('<style id="theme" data-version="'.Palettes::mandarine()->version().'">:root{--color-nimba-50:#fef4f1;')
         ->toContain('<meta name="theme-color" content="#d04904">')
         ->toContain('html.dark{background-color:#110e0b}');
 });

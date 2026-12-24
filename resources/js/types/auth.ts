@@ -60,6 +60,7 @@ export type Permission =
     | 'comptes.administrer'
     // Lot 14 (terrain).
     | 'console.terrain'
+    | 'console.apparence'
     | 'appareil.diagnostiquer'
     | 'compte.double_authentification';
 

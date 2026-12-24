@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\Permission;
+use App\Http\Controllers\Console\ApparenceController;
 use App\Http\Controllers\Console\ImpactController;
 use App\Http\Controllers\Console\JournalController;
 use App\Http\Controllers\Console\PersonnelController;
@@ -44,6 +45,16 @@ Route::middleware(['auth', 'can:'.Permission::EspaceConsole->value])
             Route::get('terrain', [TerrainController::class, 'index'])->name('terrain.index');
             Route::post('terrain/campagnes', [TerrainController::class, 'creerCampagne'])->name('terrain.campagnes.store');
             Route::post('terrain/avis/{avis}/traiter', [TerrainController::class, 'traiterAvis'])->name('terrain.avis.traiter');
+        });
+
+        // Chantier « apparence », lot B : les couleurs du thème (superadmin seul).
+        Route::middleware('can:'.Permission::ConsoleApparence->value)->group(function () {
+            Route::get('apparence', [ApparenceController::class, 'index'])->name('apparence.index');
+            Route::put('apparence/brouillon', [ApparenceController::class, 'enregistrer'])->name('apparence.brouillon');
+            Route::post('apparence/publier', [ApparenceController::class, 'publier'])->name('apparence.publier');
+            Route::post('apparence/historique/{theme}/restaurer', [ApparenceController::class, 'restaurer'])->name('apparence.restaurer');
+            Route::post('apparence/apercu', [ApparenceController::class, 'ouvrirApercu'])->name('apparence.apercu.ouvrir');
+            Route::delete('apparence/apercu', [ApparenceController::class, 'fermerApercu'])->name('apparence.apercu.fermer');
         });
 
         Route::middleware('can:'.Permission::AdministrerComptes->value)->group(function () {

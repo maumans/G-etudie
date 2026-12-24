@@ -233,7 +233,10 @@ sens, ils ne suivent pas le thème.
 | `Palettes` | Les palettes prêtes. **Mandarine** écrite nuance par nuance (les valeurs par défaut de `app.css`, testé) ; Tomate, Safran, Forêt, Lagune, Cacao calculées. |
 | `Generateur` | Un thème à partir de **trois choix** : couleur de marque, couleur d'énergie, température des neutres (`chaud`, `marque`, `neutre`). |
 | `Lisibilite` | **La** liste des 31 paires texte / fond à tenir (4,5:1, ou 3:1 pour un grand titre et une bordure), en clair et en sombre. |
-| `ThemeActif` | **La** réponse à « quelles couleurs ? » : aujourd'hui `config('apparence.palette')`, demain le thème publié depuis la console. |
+| `Reglages` | Les choix de la console : palette prête **ou** couleur libre (marque, énergie, température), style de la barre, lueurs ; `theme()` en tire le thème. |
+| `Alertes` | **La** liste des alertes (permis mais déconseillé) : conflit avec un verdict ou une matière, orange d'Orange, terne, criarde, bleu roi, violet froid, gris bleuté. Ne bloquent pas. |
+| `CouleursFixes` | Verdicts et matières, copiés de `app.css` (testé), que les alertes comparent à la marque. |
+| `ThemeActif` | **La** réponse à « quelles couleurs ? » : brouillon (aperçu du seul administrateur qui l'a demandé), sinon le thème publié (cache), sinon `config('apparence.palette')`, sinon Mandarine. |
 
 **Comment le générateur garde la cohérence.** La Mandarine sert de gabarit :
 chaque nuance garde sa **luminosité** OKLCH (la hiérarchie et les contrastes
@@ -268,10 +271,37 @@ lisent pas les variables : passer par `className` (`fill-encre`) ou
 | `logo-debut` | Haut du dégradé du logo (le bas est `nimba-600`) |
 | `--ombre` | Teinte de toutes les ombres et de la trame de points |
 
+**Console › Apparence** (lot B, superadmin seul, `pages/console/apparence.tsx`).
+À gauche les choix : six palettes prêtes en nuanciers, couleur de marque
+libre (nuancier natif + code), énergie avec « Prendre l'énergie qui
+s'accorde », neutres (Crème / Teintés / Gris doux), **barre latérale du
+personnel** (Par espace = sombre dans la console, claire ailleurs ; Encre ;
+Claire ; Teintée — pour tous les espaces du personnel), **lueurs de fond**
+(Aucune / Douces / Marquées : `--lueur-halo`, `--lueur-halo-soleil`,
+`--lueur-ambiance`, lues par `halo-marque` et `fond-ambiance` ; les
+surfaces pleines gardent leur relief). À droite le contrôle (lisibilité,
+alertes) et l'aperçu **clair et sombre** : les variables du thème posées
+sur un cadre (`styleCadre`), avec les vrais composants. Le serveur
+recalcule tout à chaque changement : aucune règle de couleur côté client.
+Puis « Voir le site avec ce brouillon » (bandeau en bas de chaque page,
+seul l'administrateur le voit), « Publier » (action dominante, confirmée)
+et l'historique (« Remettre en ligne »).
+
+Règles :
+- **La lisibilité est imposée** : le générateur corrige ; un thème qui
+  manque une règle n'est jamais publié (le serveur refuse).
+- **Les alertes informent** : un conflit avec « Juste » ou une matière est
+  dit, avec sa raison ; Maurice décide.
+- Un thème publié est figé (ses nuances sont stockées) ; une page ouverte
+  le prend à sa navigation suivante (`apparence.version`,
+  `lib/theme-diffuse.ts`).
+- Dans un cadre `.clair`, les variantes `dark:` ne jouent pas : un
+  élément sombre imbriqué y écrit ses classes sombres directement.
+
 **Chantier en cours** (lots du 2026-12-24) : A — fondations (fait) ;
-B — Console › Apparence (choix, alertes, aperçu, publication, historique) ;
-C — ce qui n'est pas du CSS (manifeste, icônes, cartes de partage, PDF,
-illustrations de la vitrine) ; D — recette de chaque palette en captures.
+B — Console › Apparence (fait) ; C — ce qui n'est pas du CSS (manifeste,
+icônes, cartes de partage, PDF, illustrations de la vitrine) ; D —
+recette de chaque palette en captures.
 
 ---
 

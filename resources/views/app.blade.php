@@ -24,10 +24,11 @@
             dans le HTML, avant le CSS, pour qu'aucune page ne s'affiche un
             instant dans d'autres couleurs. Hors couche CSS : elles l'emportent
             sur les valeurs par défaut de app.css. Puis le fond du canevas, qui
-            vaut avant que le CSS soit chargé.
+            vaut avant que le CSS soit chargé. `data-version` : l'empreinte que
+            compare resources/js/lib/theme-diffuse.ts quand un thème est publié.
         --}}
         @php($theme = \App\Support\Apparence\ThemeActif::courant())
-        <style id="theme">{!! $theme->css() !!}html{background-color:{{ $theme->clair['craie-50'] }}}html.dark{background-color:{{ $theme->sombre['craie-50'] }}}</style>
+        <style id="theme" data-version="{{ $theme->version() }}">{!! $theme->feuille() !!}</style>
 
         <meta name="theme-color" content="{{ $theme->principale() }}">
 
@@ -115,6 +116,23 @@
     </head>
     <body class="font-sans antialiased">
         <x-inertia::app />
+
+        @if (\App\Support\Apparence\ThemeActif::apercuActif())
+            {{--
+                Console › Apparence, « voir le site avec ce brouillon » : seul
+                cet administrateur voit ces couleurs. Hors de l'application
+                React, pour paraître sur toutes les pages (vitrine comprise).
+            --}}
+            <div id="apercu-theme" role="status" style="position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:2147483646;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 24px);padding:8px 8px 8px 16px;border-radius:12px;background:var(--color-encre);color:#fff;font:500 14px/1.3 'Bricolage Grotesque Variable',system-ui,sans-serif;box-shadow:0 12px 32px -8px color-mix(in srgb,var(--ombre) 45%,transparent)">
+                <span>Aperçu du brouillon — toi seul le vois</span>
+                <a href="{{ route('console.apparence.index') }}" style="color:var(--color-nimba-300);text-decoration:underline;white-space:nowrap">Retour</a>
+                <form method="POST" action="{{ route('console.apparence.apercu.fermer') }}" style="margin:0">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" style="min-height:36px;padding:0 12px;border:0;border-radius:10px;background:var(--color-nimba-600);color:#fff;font:inherit;cursor:pointer;white-space:nowrap">Quitter l’aperçu</button>
+                </form>
+            </div>
+        @endif
 
         {{--
             Filet de démarrage (HORS_LIGNE.md A.3.3, défaut 2) : le document est

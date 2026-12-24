@@ -29,6 +29,7 @@ import {
     Timer,
     Wallet,
     WalletCards,
+    Palette,
 } from 'lucide-react';
 import type { EntreeNavigation } from '@/components/lien-navigation';
 import {
@@ -44,6 +45,7 @@ import { index as personnelConsole } from '@/routes/console/personnel';
 import { index as codesConsole } from '@/routes/console/codes';
 import { index as paiementsConsole } from '@/routes/console/paiements';
 import { index as tuteurConsole } from '@/routes/console/tuteur';
+import { index as apparenceConsole } from '@/routes/console/apparence';
 import { index as etablissementsConsole } from '@/routes/console/etablissements';
 import { index as groupesEleve } from '@/routes/eleve/groupes';
 import { accueil as accueilEnseignant } from '@/routes/enseignant';
@@ -366,5 +368,13 @@ export const NAVIGATION_CONSOLE: EntreeNavigation[] = [
         href: personnelConsole().url,
         actifSous: '/console/personnel',
         permission: 'comptes.administrer',
+    },
+    // Chantier « apparence », lot B : les couleurs du thème.
+    {
+        libelle: 'Apparence',
+        icone: Palette,
+        href: apparenceConsole().url,
+        actifSous: '/console/apparence',
+        permission: 'console.apparence',
     },
 ];
