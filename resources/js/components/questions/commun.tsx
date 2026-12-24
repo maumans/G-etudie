@@ -25,21 +25,20 @@ export const VERDICTS: Record<
         mot: 'Juste !',
         icone: Check,
         texte: 'text-juste-700 dark:text-juste-400',
-        pastille:
-            'bg-juste-600 text-white dark:bg-juste-400 dark:text-[#110e0b]',
+        pastille: 'bg-juste-600 text-white dark:bg-juste-400 dark:text-nuit',
     },
     partiel: {
         mot: 'En partie juste',
         icone: CircleDashed,
         texte: 'text-indice-700 dark:text-indice-400',
         pastille:
-            'bg-indice-400 text-[#2a1c00] dark:bg-indice-400 dark:text-[#110e0b]',
+            'bg-indice-400 text-indice-950 dark:bg-indice-400 dark:text-nuit',
     },
     faux: {
         mot: 'Pas encore',
         icone: X,
         texte: 'text-faux-600 dark:text-faux-400',
-        pastille: 'bg-faux-600 text-white dark:bg-faux-400 dark:text-[#110e0b]',
+        pastille: 'bg-faux-600 text-white dark:bg-faux-400 dark:text-nuit',
     },
     a_evaluer: {
         mot: 'À toi d’évaluer',
@@ -97,8 +96,8 @@ export function MarquePartie({ juste }: { juste: boolean }) {
             className={cn(
                 'flex size-5 shrink-0 items-center justify-center rounded-full',
                 juste
-                    ? 'bg-juste-600 text-white dark:bg-juste-400 dark:text-[#110e0b]'
-                    : 'bg-faux-600 text-white dark:bg-faux-400 dark:text-[#110e0b]',
+                    ? 'bg-juste-600 text-white dark:bg-juste-400 dark:text-nuit'
+                    : 'bg-faux-600 text-white dark:bg-faux-400 dark:text-nuit',
             )}
         >
             <Icone aria-hidden className="size-3" strokeWidth={3.5} />

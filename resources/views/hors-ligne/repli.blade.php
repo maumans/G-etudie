@@ -2,25 +2,28 @@
     Page de repli du service worker (HORS_LIGNE.md A.3.7) : rechargement complet
     ou adresse tapée, hors ligne, d'un écran sans copie. Autonome : styles en
     ligne, aucune feuille ni script (ils peuvent manquer), clair et sombre.
+    Couleurs du thème actif (App\Support\Apparence) : la page est copiée dans
+    le service worker, qui change donc avec le thème.
 --}}
+@php($theme = \App\Support\Apparence\ThemeActif::courant())
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#D04904">
+<meta name="theme-color" content="{{ $theme->principale() }}">
 <title>Pas de connexion · N'karamögö</title>
 <style>
-    :root { color-scheme: light dark; --fond: #FCF7F4; --carte: #FFFFFF; --encre: #1E1814; --texte: #5E544D; --trait: #EAE1DA; --nimba: #D04904; }
-    @media (prefers-color-scheme: dark) { :root { --fond: #110E0B; --carte: #1A1612; --encre: #F8F4F1; --texte: #B3A79E; --trait: #2E2721; --nimba: #F07A3A; } }
+    :root { color-scheme: light dark; --fond: {{ $theme->clair['craie-50'] }}; --carte: {{ $theme->clair['card'] }}; --encre: {{ $theme->clair['ink-900'] }}; --texte: {{ $theme->clair['ink-600'] }}; --trait: {{ $theme->clair['border'] }}; --nimba: {{ $theme->marque[600] }}; --sur-nimba: #fff; }
+    @media (prefers-color-scheme: dark) { :root { --fond: {{ $theme->sombre['craie-50'] }}; --carte: {{ $theme->sombre['card'] }}; --encre: {{ $theme->sombre['ink-900'] }}; --texte: {{ $theme->sombre['ink-600'] }}; --trait: {{ $theme->sombre['border'] }}; --nimba: {{ $theme->marque[400] }}; --sur-nimba: {{ $theme->derives['nuit'] }}; } }
     * { box-sizing: border-box; }
     body { margin: 0; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; background: var(--fond); color: var(--encre); font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
     main { width: 100%; max-width: 26rem; background: var(--carte); border: 1px solid var(--trait); border-radius: 16px; padding: 28px 24px; text-align: center; }
-    .marque { display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: 12px; background: var(--nimba); color: #fff; font-weight: 700; font-size: 18px; margin-bottom: 16px; }
+    .marque { display: inline-flex; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: 12px; background: var(--nimba); color: var(--sur-nimba); font-weight: 700; font-size: 18px; margin-bottom: 16px; }
     h1 { margin: 0 0 8px; font-size: 20px; font-weight: 600; }
     p { margin: 0 0 12px; color: var(--texte); }
     .rassure { color: var(--encre); font-weight: 500; }
-    a { display: inline-flex; margin-top: 8px; min-height: 44px; align-items: center; padding: 0 18px; border-radius: 10px; background: var(--nimba); color: #fff; text-decoration: none; font-weight: 500; }
+    a { display: inline-flex; margin-top: 8px; min-height: 44px; align-items: center; padding: 0 18px; border-radius: 10px; background: var(--nimba); color: var(--sur-nimba); text-decoration: none; font-weight: 500; }
 </style>
 </head>
 <body>

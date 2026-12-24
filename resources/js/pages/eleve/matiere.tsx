@@ -459,8 +459,7 @@ const ETATS = {
     comprise: {
         libelle: 'Comprise',
         icone: Check,
-        pastille:
-            'bg-juste-600 text-white dark:bg-juste-400 dark:text-[#110e0b]',
+        pastille: 'bg-juste-600 text-white dark:bg-juste-400 dark:text-nuit',
         texte: 'text-juste-700 dark:text-juste-400',
     },
     a_revoir: {

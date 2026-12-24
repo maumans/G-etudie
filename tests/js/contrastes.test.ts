@@ -4,8 +4,10 @@ import { describe, expect, it } from 'vitest';
 
 /**
  * Contrastes du design system Ardoise (DESIGN.md § 2 et § 10), recalculés à
- * partir de resources/css/app.css : une valeur changée là sans vérification
- * fait échouer ce test. Texte ≥ 4,5:1 ; bordure de contrôle et icône porteuse
+ * partir de resources/css/app.css (palette Mandarine) : une valeur changée là
+ * sans vérification fait échouer ce test. Les couleurs du thème sont aussi
+ * vérifiées côté serveur, pour chaque palette (App\Support\Apparence\Lisibilite).
+ * Le lien est nimba-700 en clair, nimba-400 en sombre. Texte ≥ 4,5:1 ; bordure de contrôle et icône porteuse
  * de sens ≥ 3:1 — dans les deux thèmes.
  */
 const css = readFileSync(
@@ -36,8 +38,8 @@ function bloc(motif: RegExp): string {
 }
 
 const palettes = lireVariables(bloc(/@theme\s*\{([\s\S]*?)\n\}/));
-const clair = lireVariables(bloc(/:root,\s*\.clair\s*\{([\s\S]*?)\n\}/));
-const sombre = lireVariables(bloc(/\n\.dark\s*\{([\s\S]*?)\n\}/));
+const clair = lireVariables(bloc(/:root,\s*\.clair\s*\{([\s\S]*?)\n\s*\}/));
+const sombre = lireVariables(bloc(/\n\s*\.dark\s*\{([\s\S]*?)\n\s*\}/));
 
 const couleur = (nom: string): string => {
     const valeur = palettes[`color-${nom}`];
@@ -133,7 +135,6 @@ describe('thème clair', () => {
             clair.card,
             4.5,
         ],
-        ['lien sur une carte', clair.lien, clair.card, 4.5],
         [
             'ink-900 sur soleil-400',
             clair['ink-900'],
@@ -198,7 +199,6 @@ describe('thème sombre', () => {
             sombre.card,
             4.5,
         ],
-        ['lien sur une carte', sombre.lien, sombre.card, 4.5],
         ['juste-400 sur une carte', couleur('juste-400'), sombre.card, 4.5],
         ['faux-400 sur une carte', couleur('faux-400'), sombre.card, 4.5],
         ['indice-400 sur une carte', couleur('indice-400'), sombre.card, 4.5],

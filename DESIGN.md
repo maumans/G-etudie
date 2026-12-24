@@ -216,6 +216,63 @@ pendant que le texte posé dessus s'éclaircit — blanc sur blanc. Une opacité
 compose avec le fond, quel qu'il soit. Le libellé posé sur une teinte de
 l'accent est en nuance **700** (clair) / **300** (sombre), pas 600.
 
+### 2.6 Apparence personnalisable — les couleurs du thème
+
+Les couleurs qui font l'identité (la marque `nimba`, l'énergie `soleil`, les
+neutres `craie`/`ink`/`card`/`border`, et six dérivées) forment **un
+thème**, que l'on peut changer sans toucher au code. Le reste est fixe et le
+reste : les **verdicts** (§ 2.3) et les **matières** (§ 2.4) portent un
+sens, ils ne suivent pas le thème.
+
+**Où ça vit** (`app/Support/Apparence`) :
+
+| Classe | Rôle |
+|---|---|
+| `Couleur` | Conversions sRGB ⇄ OKLCH, retour dans l'écran (sRGB), contraste WCAG, écart perçu. |
+| `Theme` | Les 11 + 10 nuances, les 10 neutres clairs et sombres, les dérivées ; `css()` rend les variables. |
+| `Palettes` | Les palettes prêtes. **Mandarine** écrite nuance par nuance (les valeurs par défaut de `app.css`, testé) ; Tomate, Safran, Forêt, Lagune, Cacao calculées. |
+| `Generateur` | Un thème à partir de **trois choix** : couleur de marque, couleur d'énergie, température des neutres (`chaud`, `marque`, `neutre`). |
+| `Lisibilite` | **La** liste des 31 paires texte / fond à tenir (4,5:1, ou 3:1 pour un grand titre et une bordure), en clair et en sombre. |
+| `ThemeActif` | **La** réponse à « quelles couleurs ? » : aujourd'hui `config('apparence.palette')`, demain le thème publié depuis la console. |
+
+**Comment le générateur garde la cohérence.** La Mandarine sert de gabarit :
+chaque nuance garde sa **luminosité** OKLCH (la hiérarchie et les contrastes
+tiennent, quelle que soit la teinte), prend la **teinte** choisie et une
+**saturation** en proportion. Puis `Lisibilite` corrige : un 600 trop clair
+pour porter du blanc est assombri, un 400 trop terne en sombre est éclairci,
+et l'échelle reste ordonnée. Donner au générateur les couleurs de la
+Mandarine redonne la Mandarine (testé).
+
+**Comment la page les reçoit.** `app.blade.php` pose
+`<style id="theme">` (environ 1 Ko) en tête du HTML, avant le CSS : aucune
+page ne s'affiche un instant dans d'autres couleurs, rendu serveur de la
+vitrine compris. Ce style est **hors couche CSS** ; les valeurs par défaut
+de `app.css` sont en couche (`@theme`, `@layer base`) : le thème l'emporte
+quel que soit l'ordre de chargement. Le filet de démarrage, l'écran de
+secours et la page de repli du service worker lisent les mêmes couleurs.
+
+**Règle : aucune couleur en dur dans l'interface.** Une couleur passe par
+un jeton : classe Tailwind (`bg-nimba-600`, `text-nuit`, `bg-encre`,
+`bg-barre-sombre`, `fill-crepuscule`), ou `var(--…)` dans un style.
+`ThemeActifTest` échoue sur un `#rrggbb` ou un `rgb(…)` dans
+`resources/js` (exceptions listées avec leur raison). Les attributs SVG ne
+lisent pas les variables : passer par `className` (`fill-encre`) ou
+`style`.
+
+| Jeton dérivé | Rôle |
+|---|---|
+| `encre` | Noir chaud des panneaux qui restent sombres (`surface-encre`, cadre du téléphone de la vitrine, apostrophe du logo) |
+| `nuit` | Fond du thème sombre ; texte posé sur un aplat vif en sombre (`dark:text-nuit`) ; voile des dialogues |
+| `barre-sombre` | Barre latérale de la console |
+| `crepuscule` | Montagne du couchant (vitrine) |
+| `logo-debut` | Haut du dégradé du logo (le bas est `nimba-600`) |
+| `--ombre` | Teinte de toutes les ombres et de la trame de points |
+
+**Chantier en cours** (lots du 2026-12-24) : A — fondations (fait) ;
+B — Console › Apparence (choix, alertes, aperçu, publication, historique) ;
+C — ce qui n'est pas du CSS (manifeste, icônes, cartes de partage, PDF,
+illustrations de la vitrine) ; D — recette de chaque palette en captures.
+
 ---
 
 ## 3. Typographie

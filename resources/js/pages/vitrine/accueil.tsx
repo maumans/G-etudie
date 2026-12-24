@@ -1159,7 +1159,7 @@ function ImagePhoto({ photo }: { photo: PhotoHeros }) {
             height={photo.hauteur || undefined}
             fetchPriority="high"
             decoding="async"
-            className="absolute inset-x-0 bottom-0 mx-auto h-full w-auto max-w-full object-contain object-bottom drop-shadow-[0_18px_30px_rgb(140_60_20/0.18)]"
+            className="absolute inset-x-0 bottom-0 mx-auto h-full w-auto max-w-full object-contain object-bottom drop-shadow-[0_18px_30px_color-mix(in_srgb,var(--color-nimba-800)_18%,transparent)]"
         />
     );
 }
@@ -1186,18 +1186,18 @@ function Cercles({ className }: { className?: string }) {
 function CouchantEncre({ className }: { className?: string }) {
     return (
         <svg aria-hidden viewBox="0 0 420 260" className={className}>
-            <g fill="none" stroke="#FE8959" strokeWidth="1">
+            <g fill="none" className="stroke-nimba-400" strokeWidth="1">
                 <circle cx="300" cy="200" r="110" strokeOpacity=".35" />
                 <circle cx="300" cy="200" r="150" strokeOpacity=".2" />
                 <circle cx="300" cy="200" r="194" strokeOpacity=".1" />
             </g>
-            <circle cx="300" cy="200" r="74" fill="#D04904" />
+            <circle cx="300" cy="200" r="74" className="fill-nimba-600" />
             <path
-                fill="#3A1D12"
+                className="fill-crepuscule"
                 d="M0 236C60 222 104 228 150 206C192 186 220 200 262 190C300 181 320 160 356 168C384 174 400 190 420 186V260H0Z"
             />
             <path
-                fill="#1E1814"
+                className="fill-encre"
                 d="M0 250H70C84 250 88 232 102 232H210C226 232 230 248 246 250L420 252V260H0Z"
             />
         </svg>

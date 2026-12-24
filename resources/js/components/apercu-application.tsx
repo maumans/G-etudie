@@ -36,12 +36,12 @@ export function ApercuApplication({ className }: { className?: string }) {
             </figcaption>
             <div
                 aria-hidden
-                className="relative mx-auto w-[17.5rem] rounded-[2.75rem] bg-[#1e1814] p-2.5 shadow-flottant ring-1 ring-black/10"
+                className="relative mx-auto w-[17.5rem] rounded-[2.75rem] bg-encre p-2.5 shadow-flottant ring-1 ring-black/10"
             >
                 <div className="clair overflow-hidden rounded-[2.2rem] bg-craie-50 text-ink-900">
                     <div className="flex items-center justify-between px-6 pt-3 pb-1 text-[0.625rem] font-semibold">
                         <span className="font-data">20:41</span>
-                        <span className="h-4 w-16 rounded-full bg-[#1e1814]" />
+                        <span className="h-4 w-16 rounded-full bg-encre" />
                         <span className="font-data">4G</span>
                     </div>
 

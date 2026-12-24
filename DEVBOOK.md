@@ -1,6 +1,6 @@
 # DEVBOOK : N'karamögö · G-Étudie
 
-## 0. Reprise — où en est le projet (mis à jour le 2026-11-21, lot 14)
+## 0. Reprise — où en est le projet (mis à jour le 2026-12-24, apparence lot A)
 
 > À lire en premier. Le reste du document décrit le système ; cette section dit
 > **ce qui est fait, ce qui n'est pas encore sûr, et par quoi reprendre**.
@@ -30,6 +30,14 @@
   sont dans le dépôt** (point 32 : `.gitignore` complété, historique
   purgé le 2026-11-24 ; sauvegarde de l'ancien historique dans
   `.sauvegardes/`, ignoré).
+- **Apparence personnalisable : lot A fait** (point 38, chantier en
+  quatre lots demandé par Maurice le 2026-12-24). Toutes les couleurs de
+  l'interface passent par des jetons ; un moteur
+  (`app/Support/Apparence`) calcule un thème complet et lisible à partir
+  d'une couleur ; six palettes prêtes (Mandarine, l'actuelle, et Tomate,
+  Safran, Forêt, Lagune, Cacao) ; choix par `APPARENCE_PALETTE` en
+  attendant la console. **À reprendre par le lot B** : Console ›
+  Apparence (DESIGN.md § 2.6, « Chantier en cours »).
 - **On dit « sujet », plus « annale »** (point 31, décision de Maurice) :
   menus « Sujets », titres « Sujets d'examen », vitrine « Sujets
   corrigés » ; adresses `/eleve/sujets…` et `/contenu/sujets…` (les
@@ -350,6 +358,17 @@
 
 ### Prochaines étapes, par ordre de priorité
 
+0. **Chantier « apparence », lot B** (Claude Code, accord de Maurice
+   donné pour le chantier le 2026-12-24) : **Console › Apparence** —
+   palettes prêtes, couleur libre, température des neutres, couleur
+   d'énergie, style de la barre latérale et intensité des lueurs ; alertes
+   (conflit avec les verdicts et les matières, orange d'Orange, couleur
+   terne ou criarde) ; aperçu clair et sombre ; brouillon visible du seul
+   administrateur, publication, historique et retour arrière, journal.
+   Décisions déjà prises : seul le superadmin ; verdicts et matières
+   fixes ; interdits de DA en alertes, lisibilité imposée ; logo et icônes
+   suivent la marque (lot C) ; police hors chantier. Puis lot C (hors CSS)
+   et lot D (recette des palettes).
 1. **Maurice : D11** (domaine `nkaramogo.*`, hébergement VPS + CDN) ; puis
    préproduction en HTTPS en suivant la section 12, et contrôles bloqués de
    `A_TESTER.md` (installation, mode avion, déploiement pendant une coupure,
@@ -3118,6 +3137,81 @@ cette question à sa façon. Elle distingue deux notions :
      560 : console, back-office, espace élève ; le pied reste à l'écran, le
      dernier lien s'atteint en défilant) — **échoue sans la correction**
      (3 sur 3), passe avec ; les 112 captures du lot 0 inchangées.
+
+38. [x] **Apparence personnalisable — lot A : fondations** (2026-12-24,
+   demande de Maurice : changer la DA sans toucher au code, avec des
+   palettes cohérentes et un garde-fou)
+   - **Constat** : la couleur de marque passait déjà par un jeton
+     (`nimba`, 239 usages) et les neutres par des variables, mais une
+     partie de l'identité était écrite en dur : lueurs (`halo-marque`,
+     `fond-ambiance`), surfaces (`surface-marque`, `surface-encre`),
+     ombres et trame (`rgb(56 32 16 / …)`), sélection de texte, barre
+     latérale de la console (`#16110d`), logo, couchant de la vitrine,
+     cadre du téléphone, texte « nuit » des aplats en sombre (`#110e0b`,
+     dans 9 fichiers), voile des dialogues, ombres bleutées de la barre
+     d'onglets élève et de la séance (`rgb(16 16 24)` : un écart à la DA),
+     filet de démarrage, écran de secours, page de repli hors ligne,
+     barre du navigateur (`theme-color`).
+   - **Décision** :
+     1. **Moteur** `app/Support/Apparence` (DESIGN.md § 2.6) : `Couleur`
+        (OKLCH, contraste WCAG), `Theme`, `Palettes`, `Generateur`,
+        `Lisibilite` (31 paires texte / fond, clair et sombre),
+        `ThemeActif`. Le générateur garde la luminosité de chaque nuance
+        de la Mandarine, prend la teinte et la saturation de la couleur
+        choisie, puis corrige jusqu'à la lisibilité et garde l'échelle
+        ordonnée. Trois températures de neutres : `chaud`, `marque`,
+        `neutre`.
+     2. **Injection** : `<style id="theme">` en tête de `app.blade.php`
+        (environ 1 Ko, hors couche CSS) ; les valeurs par défaut de
+        `app.css` passent en couche (`@layer base` pour les neutres) pour
+        que le thème l'emporte quel que soit l'ordre de chargement (Vite
+        injecte le CSS après la page en développement). `theme-color`,
+        filet de démarrage, écran de secours et page de repli lisent le
+        thème.
+     3. **Jetons nouveaux** : `encre`, `nuit`, `barre-sombre`,
+        `crepuscule`, `logo-debut`, `--ombre` (tout ce qui était en dur),
+        et `indice-950` (texte sur `indice-400`, couleur fixe des
+        verdicts). Rôles shadcn (`--primary`, `--ring`, `--lien`,
+        `--chart-1/2`, `--sidebar-primary`) branchés sur la marque.
+     4. **Garde** : `ThemeActifTest` échoue sur toute couleur écrite en
+        dur dans `resources/js` ; exceptions nommées avec leur raison (les
+        deux cartes de partage sur canvas, lot C ; les valeurs de secours
+        de l'écran de chargement).
+     5. Palette choisie par `APPARENCE_PALETTE` (`config/apparence.php`)
+        en attendant la console (lot B). Restent en dur jusqu'au lot C :
+        manifeste, icônes PWA et favicon, cartes de partage (canvas et
+        GD), PDF du rapport d'impact, QR de la double authentification,
+        illustrations SVG de la vitrine.
+   - **Écart** : les ombres de la barre d'onglets élève et de la barre
+     d'actions de la séance passent de bleuté (`rgb(16 16 24)`) à la
+     teinte chaude des autres ombres, et l'ombre portée de la photo du
+     héros prend `nimba-800` (`#8a3301` au lieu de `#8c3c14`) :
+     différences de quelques niveaux sur une ombre à 8–18 %.
+   - **Preuve** : Pest `Unit/Apparence/ThemeTest` (aller-retour OKLCH,
+     contraste, retour dans l'écran, couleurs et thèmes mal formés refusés,
+     **valeurs de `app.css` = Mandarine**, les 6 palettes sans aucun
+     manque de lisibilité et ordonnées, Mandarine régénérée à moins de
+     0,01, jaune vif assombri, bleu nuit éclairci, températures) et
+     `Feature/Apparence/ThemeActifTest` (la page et la barre du navigateur
+     portent le thème, une autre palette change toute la page, palette
+     inconnue → Mandarine, page de repli, garde des couleurs en dur) ;
+     `contrastes.test.ts` adapté (lit les neutres dans la couche).
+     **803 Pest sur 804** (le dernier, `RenduServeurTest`, échoue seulement
+     parce que `vp dev` tournait : avec `public/hot`, rien n'est différé ;
+     sans lien) ; Vitest `contrastes` 52 ; Larastan, Pint, `tsc`,
+     `vp check` verts. **Captures : 753 sur 776 identiques à la première
+     passe, aucune différence de couleur** ; les 3 du lot 1 (onglet
+     rechargé par Vite) passent à la relance (32/32). Restent en échec,
+     sans lien avec le thème et **à repasser sur un build** (le serveur
+     `vp dev` de Maurice tournait, je ne l'ai pas arrêté) : budgets (2),
+     hors ligne et parcours du lot 7 (3), « Cet appareil » (6) et
+     « Appareils » (6), qui exigent un service worker ; « Culture
+     générale » (3), dont la page s'allonge avec l'historique des quiz de
+     démonstration (connu). Vu aussi dans le navigateur avec
+     `APPARENCE_PALETTE=foret` : vitrine (sombre) et connexion (clair)
+     entièrement vertes, logo compris. Constat pour le lot B : une marque
+     verte se confond avec le vert « Juste » des corrections → l'alerte de
+     conflit est nécessaire.
 
 *(Claude Code ajoute ici un point numéroté par lot ou par décision : le constat,
 la décision, la preuve — tests ajoutés et nombre total de tests passants.)*

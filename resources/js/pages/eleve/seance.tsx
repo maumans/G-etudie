@@ -483,7 +483,7 @@ function BarreAction({
     }, [tentative.verifiee, tentative.evaluee]);
 
     return (
-        <div className="sticky bottom-0 z-20 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-12px_rgb(16_16_24/0.18)] backdrop-blur-md">
+        <div className="sticky bottom-0 z-20 border-t bg-card/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-12px_color-mix(in_srgb,var(--ombre)_18%,transparent)] backdrop-blur-md">
             <div className="mx-auto grid w-full max-w-2xl gap-4 px-4 py-4">
                 <div aria-live="polite" className="empty:hidden">
                     {tentative.verdict && (

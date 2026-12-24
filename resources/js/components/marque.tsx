@@ -3,8 +3,9 @@ import { cn } from '@/lib/utils';
 
 /**
  * Monogramme provisoire « N' » (DA8 : en attendant un logo vectoriel).
- * Dessin original : tuile mandarine éclairée en haut à gauche, « N » blanc,
- * apostrophe à l'encre.
+ * Dessin original : tuile de la marque éclairée en haut à gauche, « N »
+ * blanc, apostrophe à l'encre. Couleurs du thème (DESIGN.md § 2.6) : les
+ * attributs SVG ne lisent pas les variables CSS, d'où style et className.
  */
 export function Monogramme({ className }: { className?: string }) {
     const degrade = useId();
@@ -17,8 +18,14 @@ export function Monogramme({ className }: { className?: string }) {
         >
             <defs>
                 <linearGradient id={degrade} x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stopColor="#FF8A4C" />
-                    <stop offset="1" stopColor="#D04904" />
+                    <stop
+                        offset="0"
+                        style={{ stopColor: 'var(--color-logo-debut)' }}
+                    />
+                    <stop
+                        offset="1"
+                        style={{ stopColor: 'var(--color-nimba-600)' }}
+                    />
                 </linearGradient>
             </defs>
             <rect width="40" height="40" rx="11" fill={`url(#${degrade})`} />
@@ -29,14 +36,14 @@ export function Monogramme({ className }: { className?: string }) {
                 height="39"
                 rx="10.5"
                 fill="none"
-                stroke="#FFFFFF"
+                stroke="white"
                 strokeOpacity="0.18"
             />
             <path
                 d="M11.5 28.5v-17h3.3l8.6 11.6V11.5h3.1v17h-3.2L14.6 16.9v11.6h-3.1Z"
-                fill="#FFFFFF"
+                fill="white"
             />
-            <path d="M29 11.5h3.4l-1.7 6h-2.4l.7-6Z" fill="#1E1814" />
+            <path d="M29 11.5h3.4l-1.7 6h-2.4l.7-6Z" className="fill-encre" />
         </svg>
     );
 }

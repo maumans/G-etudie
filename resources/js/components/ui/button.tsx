@@ -25,7 +25,7 @@ const buttonVariants = cva(
       variant: {
         default: "bg-nimba-600 text-white shadow-bouton hover:bg-nimba-700",
         encre:
-          "bg-ink-900 text-craie-50 shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_1px_2px_rgb(30_24_20/0.2)] hover:bg-ink-900/88",
+          "bg-ink-900 text-craie-50 shadow-[inset_0_1px_0_rgb(255_255_255/0.08),0_1px_2px_color-mix(in_srgb,var(--color-encre)_20%,transparent)] hover:bg-ink-900/88",
         doux: "bg-nimba-500/[0.12] text-nimba-700 hover:bg-nimba-500/[0.18] dark:bg-nimba-400/15 dark:text-nimba-300 dark:hover:bg-nimba-400/20",
         succes: "bg-juste-600 text-white shadow-bouton hover:bg-juste-700",
         destructive: "bg-faux-600 text-white shadow-bouton hover:bg-faux-700",

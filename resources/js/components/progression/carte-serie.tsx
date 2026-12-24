@@ -7,7 +7,7 @@ import { cn, formaterNombre } from '@/lib/utils';
 
 const CASES: Record<EtatCase, { classe: string; libelle: string }> = {
     objectif: {
-        classe: 'bg-nimba-500 text-white dark:bg-nimba-400 dark:text-[#110e0b]',
+        classe: 'bg-nimba-500 text-white dark:bg-nimba-400 dark:text-nuit',
         libelle: 'objectif atteint',
     },
     commence: {

@@ -19,18 +19,17 @@
             })();
         </script>
 
-        {{-- Fond du canevas avant le chargement du CSS (craie-50, DESIGN.md § 2.1) --}}
-        <style>
-            html {
-                background-color: #FCF7F4;
-            }
+        {{--
+            Couleurs du thème actif (DESIGN.md § 2.6, App\Support\Apparence) :
+            dans le HTML, avant le CSS, pour qu'aucune page ne s'affiche un
+            instant dans d'autres couleurs. Hors couche CSS : elles l'emportent
+            sur les valeurs par défaut de app.css. Puis le fond du canevas, qui
+            vaut avant que le CSS soit chargé.
+        --}}
+        @php($theme = \App\Support\Apparence\ThemeActif::courant())
+        <style id="theme">{!! $theme->css() !!}html{background-color:{{ $theme->clair['craie-50'] }}}html.dark{background-color:{{ $theme->sombre['craie-50'] }}}</style>
 
-            html.dark {
-                background-color: #110E0B;
-            }
-        </style>
-
-        <meta name="theme-color" content="#D04904">
+        <meta name="theme-color" content="{{ $theme->principale() }}">
 
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -123,11 +122,13 @@
             déploiement). Rien de l'application ne tourne : ce filet vit donc ici,
             en HTML et script en ligne, sans dépendance. Caché par un style en
             ligne, pas par `hidden` : son propre display:flex l'emporterait.
+            Couleurs : les variables du thème, posées plus haut dans ce HTML
+            (elles basculent seules en sombre avec la classe .dark).
         --}}
-        <div id="filet-demarrage" role="alert" style="display:none;position:fixed;inset:0;z-index:2147483647;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;font:15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;background:#FCF7F4;color:#1E1814">
+        <div id="filet-demarrage" role="alert" style="display:none;position:fixed;inset:0;z-index:2147483647;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;font:15px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--craie-50);color:var(--ink-900)">
             <p style="margin:0;font-size:20px;font-weight:600;max-width:26rem">Tes réponses déjà faites sont gardées sur ce téléphone.</p>
-            <p style="margin:0;max-width:26rem;color:#5E544D">La nouvelle version arrive dès que le réseau revient : la page se rechargera toute seule.</p>
-            <button type="button" onclick="location.reload()" style="min-height:44px;padding:0 18px;border:0;border-radius:10px;background:#D04904;color:#fff;font:inherit;font-weight:500;cursor:pointer">Recharger</button>
+            <p style="margin:0;max-width:26rem;color:var(--ink-600)">La nouvelle version arrive dès que le réseau revient : la page se rechargera toute seule.</p>
+            <button type="button" onclick="location.reload()" style="min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--color-nimba-600);color:#fff;font:inherit;font-weight:500;cursor:pointer">Recharger</button>
         </div>
         <script>
             (function () {
@@ -140,10 +141,6 @@
                         return;
                     }
                     ouvert = true;
-                    if (document.documentElement.classList.contains('dark')) {
-                        filet.style.background = '#110E0B';
-                        filet.style.color = '#F8F4F1';
-                    }
                     filet.style.display = 'flex';
                     window.addEventListener('online', function () { location.reload(); });
                 }

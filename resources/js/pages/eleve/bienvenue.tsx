@@ -412,7 +412,7 @@ function Option({
                 className={cn(
                     'flex size-10 shrink-0 items-center justify-center rounded-[12px] text-aide font-semibold font-data transition-colors',
                     choisie
-                        ? 'bg-nimba-600 text-white dark:bg-nimba-300 dark:text-[#110e0b]'
+                        ? 'bg-nimba-600 text-white dark:bg-nimba-300 dark:text-nuit'
                         : 'bg-craie-100 text-ink-600 dark:bg-white/[0.06]',
                 )}
             >
@@ -427,7 +427,7 @@ function Option({
                 className={cn(
                     'flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors',
                     choisie
-                        ? 'border-nimba-600 bg-nimba-600 text-white dark:border-nimba-300 dark:bg-nimba-300 dark:text-[#110e0b]'
+                        ? 'border-nimba-600 bg-nimba-600 text-white dark:border-nimba-300 dark:bg-nimba-300 dark:text-nuit'
                         : 'border-ink-400',
                 )}
             >

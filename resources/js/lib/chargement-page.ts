@@ -151,7 +151,9 @@ const MESSAGES = {
 
 /**
  * Écran de secours en DOM pur, styles en ligne (aucune feuille de style ni
- * composant : ils peuvent eux aussi manquer).
+ * composant : ils peuvent eux aussi manquer). Les couleurs du thème viennent
+ * du HTML (<style id="theme">) : présentes même sans app.css ; à défaut,
+ * celles de la Mandarine.
  */
 export function afficherSecours(motif: 'hors_ligne' | 'dernier_recours'): void {
     document.getElementById('ecran-secours')?.remove();
@@ -172,8 +174,8 @@ export function afficherSecours(motif: 'hors_ligne' | 'dernier_recours'): void {
         'padding:24px',
         'text-align:center',
         'font-family:system-ui,sans-serif',
-        `background:${sombre ? '#110E0B' : '#FCF7F4'}`,
-        `color:${sombre ? '#F8F4F1' : '#1E1814'}`,
+        `background:var(--craie-50, ${sombre ? '#110E0B' : '#FCF7F4'})`,
+        `color:var(--ink-900, ${sombre ? '#F8F4F1' : '#1E1814'})`,
     ].join(';');
 
     const titre = document.createElement('p');
@@ -190,7 +192,7 @@ export function afficherSecours(motif: 'hors_ligne' | 'dernier_recours'): void {
     bouton.type = 'button';
     bouton.textContent = 'Recharger';
     bouton.style.cssText =
-        'min-height:44px;padding:0 20px;border:0;border-radius:9999px;background:#D04904;color:#fff;font-size:14px;font-weight:600;cursor:pointer';
+        'min-height:44px;padding:0 20px;border:0;border-radius:9999px;background:var(--color-nimba-600, #D04904);color:#fff;font-size:14px;font-weight:600;cursor:pointer';
     bouton.addEventListener('click', () => window.location.reload());
 
     ecran.append(titre, texte, bouton);

@@ -126,7 +126,7 @@ export default function Creer({
                                                     className={cn(
                                                         'flex size-9 shrink-0 items-center justify-center rounded-[10px]',
                                                         actif
-                                                            ? 'bg-nimba-600 text-white dark:bg-nimba-300 dark:text-[#110e0b]'
+                                                            ? 'bg-nimba-600 text-white dark:bg-nimba-300 dark:text-nuit'
                                                             : 'bg-craie-100 text-ink-900 dark:bg-white/[0.06]',
                                                     )}
                                                 >

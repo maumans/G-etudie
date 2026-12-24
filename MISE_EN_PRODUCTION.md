@@ -776,6 +776,21 @@ les reconstruit depuis la base.
   compris). Un `php artisan route:cache` (étape habituelle du déploiement)
   prend les nouvelles routes.
 
+### Apparence personnalisable — lot A, fondations (2026-12-24)
+
+- **`.env`** (facultatif) : `APPARENCE_PALETTE=mandarine` (valeur par
+  défaut ; aussi `tomate`, `safran`, `foret`, `lagune`, `cacao`). Après un
+  changement : `php artisan config:cache` (étape habituelle) suffit ; pas
+  besoin de reconstruire ni de relancer le rendu serveur (§ 4.3), les
+  couleurs sont posées par le HTML de Laravel. Le service worker change de lui-même (sa page de repli
+  porte les couleurs), donc les téléphones prennent le nouveau thème à
+  leur prochaine visite en ligne.
+- **Migration, file, planificateur, Nginx, dépendances** : rien de plus.
+- **Contrôle** : la source d'une page (`view-source:`) commence par
+  `<style id="theme">:root{--color-nimba-50:…` ; la barre du navigateur
+  Android prend la couleur des boutons. Le manifeste et les icônes de
+  l'application installée restent mandarine jusqu'au lot C.
+
 ---
 
 ## 9. Vérifications après la mise en ligne

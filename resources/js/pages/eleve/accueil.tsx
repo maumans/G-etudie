@@ -834,7 +834,7 @@ function PremiersPas({
                                 className={cn(
                                     'flex size-7 shrink-0 items-center justify-center rounded-full',
                                     fait
-                                        ? 'bg-juste-600 text-white dark:bg-juste-400 dark:text-[#110e0b]'
+                                        ? 'bg-juste-600 text-white dark:bg-juste-400 dark:text-nuit'
                                         : 'border border-contour text-ink-500',
                                 )}
                             >
