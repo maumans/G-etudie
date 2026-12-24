@@ -269,7 +269,7 @@ lisent pas les variables : passer par `className` (`fill-encre`) ou
 | `encre` | Noir chaud des panneaux qui restent sombres (`surface-encre`, cadre du téléphone de la vitrine, apostrophe du logo) |
 | `nuit` | Fond du thème sombre ; texte posé sur un aplat vif en sombre (`dark:text-nuit`) ; voile des dialogues |
 | `barre-sombre` | Barre latérale de la console |
-| `crepuscule` | Montagne du couchant (vitrine) |
+| `crepuscule` | Montagne du couchant (vitrine). Le soleil, lui, est **fixe** : `couchant` et `couchant-cercle`, orange dans tous les thèmes (décision de Maurice) |
 | `logo-debut` | Haut du dégradé du logo (le bas est `nimba-600`) |
 | `--ombre` | Teinte de toutes les ombres et de la trame de points |
 

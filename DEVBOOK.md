@@ -3384,6 +3384,10 @@ cette question à sa façon. Elle distingue deux notions :
      connexion, vitrine, catalogue. Les dessins de la vitrine restent en
      Mandarine dans cette recette (seule la feuille change) : ils ont été
      relus au point 40.
+   - **Suite** (même jour, demande de Maurice) : le soleil couchant de
+     l'appel final de la vitrine devient orange dans tous les thèmes, comme
+     celui du héros (jetons fixes `couchant` et `couchant-cercle`, hors du
+     thème ; la montagne suit toujours la marque). Mandarine inchangée.
 
 *(Claude Code ajoute ici un point numéroté par lot ou par décision : le constat,
 la décision, la preuve — tests ajoutés et nombre total de tests passants.)*

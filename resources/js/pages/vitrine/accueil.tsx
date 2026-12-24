@@ -1182,16 +1182,19 @@ function Cercles({ className }: { className?: string }) {
     );
 }
 
-/** Le soleil qui se couche derrière le Nimba, version de nuit (appel final). */
+/**
+ * Le soleil qui se couche derrière le Nimba, version de nuit (appel final).
+ * Il reste orange dans tous les thèmes ; la montagne suit la marque.
+ */
 function CouchantEncre({ className }: { className?: string }) {
     return (
         <svg aria-hidden viewBox="0 0 420 260" className={className}>
-            <g fill="none" className="stroke-nimba-400" strokeWidth="1">
+            <g fill="none" className="stroke-couchant-cercle" strokeWidth="1">
                 <circle cx="300" cy="200" r="110" strokeOpacity=".35" />
                 <circle cx="300" cy="200" r="150" strokeOpacity=".2" />
                 <circle cx="300" cy="200" r="194" strokeOpacity=".1" />
             </g>
-            <circle cx="300" cy="200" r="74" className="fill-nimba-600" />
+            <circle cx="300" cy="200" r="74" className="fill-couchant" />
             <path
                 className="fill-crepuscule"
                 d="M0 236C60 222 104 228 150 206C192 186 220 200 262 190C300 181 320 160 356 168C384 174 400 190 420 186V260H0Z"

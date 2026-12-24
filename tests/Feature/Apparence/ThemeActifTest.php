@@ -74,3 +74,12 @@ test('l\'interface n\'écrit aucune couleur en dur', function () {
 
     expect($fautifs)->toBe([]);
 });
+
+test('le soleil couchant de la vitrine reste orange : aucun thème ne pose sa couleur', function () {
+    expect(file_get_contents(resource_path('css/app.css')))->toContain('--color-couchant: #d04904;')
+        ->and(file_get_contents(resource_path('js/pages/vitrine/accueil.tsx')))->toContain('className="fill-couchant"');
+
+    foreach (Palettes::cles() as $cle) {
+        expect(Palettes::prete($cle)->css())->not->toContain('--color-couchant');
+    }
+});

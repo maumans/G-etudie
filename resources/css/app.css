@@ -134,6 +134,11 @@
     --color-crepuscule: #3a1d12;
     --color-logo-debut: #ff8a4c;
 
+    /* Le soleil couchant de la vitrine et ses cercles : orange dans tous les
+       thèmes (décision de Maurice, 2026-12-24), donc hors du thème. */
+    --color-couchant: #d04904;
+    --color-couchant-cercle: #fe8959;
+
     /* Les verdicts (DESIGN.md § 2.3) : 600 = texte clair et remplissage,
        400 = texte en sombre. Jamais la couleur seule : icône + mot + couleur.
        Le rouge tire vers le framboise : un rouge orangé se confondrait avec
