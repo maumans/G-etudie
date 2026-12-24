@@ -50,14 +50,11 @@ test('la page de repli du service worker prend les couleurs du thème', function
 /**
  * Garde : aucune couleur de marque écrite en dur dans l'interface. Une
  * couleur passe par un jeton (classe Tailwind, var(--…)), sinon un thème ne
- * la change pas. Exceptions, avec leur raison : les cartes de partage
- * dessinées sur canvas (lot C du chantier « apparence »), et les valeurs de
- * secours de l'écran de chargement, lues seulement si le CSS manque.
+ * la change pas. Exception, avec sa raison : les valeurs de secours de
+ * l'écran de chargement, lues seulement si le CSS manque.
  */
 test('l\'interface n\'écrit aucune couleur en dur', function () {
     $exceptions = [
-        'lib/culture/carte.ts' => 'carte de partage sur canvas (lot C)',
-        'lib/examen-blanc/carte.ts' => 'carte de partage sur canvas (lot C)',
         'lib/chargement-page.ts' => 'valeurs de secours derrière var(--…)',
     ];
 

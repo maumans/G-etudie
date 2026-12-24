@@ -2,6 +2,8 @@
 
 namespace App\Services\Plateforme;
 
+use App\Support\Apparence\Theme;
+use App\Support\Apparence\ThemeActif;
 use Carbon\CarbonImmutable;
 use Dompdf\Dompdf;
 use Dompdf\Options;
@@ -28,6 +30,9 @@ class RapportImpact
      */
     public function pdf(array $impact, CarbonImmutable $le): string
     {
+        // Un document qu'on envoie à un partenaire : le thème publié, jamais un brouillon.
+        $theme = ThemeActif::pourTous();
+
         $options = new Options;
         $options->setIsRemoteEnabled(false);
         $options->setChroot([resource_path()]);
@@ -46,7 +51,8 @@ class RapportImpact
             'impact' => $impact,
             'le' => $le,
             'polices' => self::polices(),
-            'courbe' => self::courbe($impact['courbe']),
+            'courbe' => self::courbe($impact['courbe'], $theme),
+            'theme' => $theme,
         ])->render(), 'UTF-8');
         $dompdf->render();
         $dompdf->addInfo('Title', 'Rapport d’impact — N’karamögö');
@@ -73,7 +79,7 @@ class RapportImpact
      *
      * @param  list<array{semaine: string, assidus: float|null, autres: float|null}>  $points
      */
-    public static function courbe(array $points): string
+    public static function courbe(array $points, Theme $theme): string
     {
         $largeur = 640;
         $hauteur = 170;
@@ -87,8 +93,8 @@ class RapportImpact
         $grille = '';
         foreach ([0, 25, 50, 75, 100] as $palier) {
             $grille .= sprintf(
-                '<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#e9e2d6" stroke-width="1"/><text x="%s" y="%s" font-size="10" fill="#7a6f62" text-anchor="end">%d %%</text>',
-                $marge['gauche'], $y($palier), $largeur - $marge['droite'], $y($palier), $marge['gauche'] - 6, $y($palier) + 3, $palier,
+                '<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="%s" stroke-width="1"/><text x="%s" y="%s" font-size="10" fill="%s" text-anchor="end">%d %%</text>',
+                $marge['gauche'], $y($palier), $largeur - $marge['droite'], $y($palier), $theme->clair['border'], $marge['gauche'] - 6, $y($palier) + 3, $theme->clair['ink-500'], $palier,
             );
         }
 
@@ -124,8 +130,8 @@ class RapportImpact
         foreach ($points as $i => $point) {
             if ($i === 0 || $i === count($points) - 1 || $i % 4 === 0) {
                 $etiquettes .= sprintf(
-                    '<text x="%s" y="%s" font-size="10" fill="#7a6f62" text-anchor="middle">%s</text>',
-                    $x($i), $hauteur - 6, CarbonImmutable::parse($point['semaine'])->format('d/m'),
+                    '<text x="%s" y="%s" font-size="10" fill="%s" text-anchor="middle">%s</text>',
+                    $x($i), $hauteur - 6, $theme->clair['ink-500'], CarbonImmutable::parse($point['semaine'])->format('d/m'),
                 );
             }
         }
@@ -134,8 +140,8 @@ class RapportImpact
             '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" font-family="Helvetica">%s%s%s%s</svg>',
             $largeur, $hauteur, $largeur, $hauteur,
             $grille,
-            $trace('autres', '#8a7f72', ' stroke-dasharray="5 4"'),
-            $trace('assidus', '#e0641b', ''),
+            $trace('autres', $theme->clair['ink-500'], ' stroke-dasharray="5 4"'),
+            $trace('assidus', $theme->marque[500], ''),
             $etiquettes,
         );
 

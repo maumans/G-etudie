@@ -917,6 +917,31 @@
   Appareils »).
 - État : à faire (après D11)
 
+### [Apparence, lot C] L'icône et les liens partagés suivent le thème
+
+- Ce qu'on vérifie : une application déjà installée prend la nouvelle
+  icône, et un lien WhatsApp montre la nouvelle image.
+- Matériel : un Android et un iPhone avec l'application **déjà
+  installée**, WhatsApp ; la console sur un ordinateur.
+- Comment le provoquer : noter l'icône actuelle. Publier une autre palette
+  (Console › Apparence). Sur l'Android, ouvrir l'application, la fermer,
+  attendre un jour en ligne, la rouvrir. Envoyer dans WhatsApp le lien de
+  l'accueil et celui d'un sujet, déjà envoyés avant la publication. Sur
+  l'iPhone : regarder l'icône, puis supprimer et réinstaller
+  l'application. Partager la carte d'un examen blanc et celle d'un quiz,
+  dont une en mode avion.
+- Quoi observer : l'icône Android change (avec peut-être une demande de
+  confirmation du téléphone) et l'application garde sa connexion et ses
+  packs ; l'iPhone garde l'ancienne icône jusqu'à la réinstallation ; le
+  nouveau message WhatsApp montre l'image aux nouvelles couleurs (l'ancien
+  message garde la sienne) ; les cartes sont aux nouvelles couleurs.
+  ⚠ Réinstaller sur iPhone efface le stockage : seulement sur un appareil
+  de test.
+- En cas d'échec, relever : modèle et version d'Android ou d'iOS, version
+  de Chrome, délai depuis la publication, contenu de
+  `/manifest.webmanifest`, capture de l'aperçu WhatsApp.
+- État : à faire (après D11)
+
 ## 8. Vérifications visuelles reportées (Playwright indisponible)
 
 *(aucune entrée)*

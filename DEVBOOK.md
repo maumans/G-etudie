@@ -1,6 +1,6 @@
 # DEVBOOK : N'karamögö · G-Étudie
 
-## 0. Reprise — où en est le projet (mis à jour le 2026-12-24, apparence lot B)
+## 0. Reprise — où en est le projet (mis à jour le 2026-12-24, apparence lot C)
 
 > À lire en premier. Le reste du document décrit le système ; cette section dit
 > **ce qui est fait, ce qui n'est pas encore sûr, et par quoi reprendre**.
@@ -42,10 +42,15 @@
   (verdicts, matières, orange d'Orange, interdits de la DA) ; « voir le
   site avec ce brouillon » ; publication journalisée ; historique avec
   retour en un clic. `APPARENCE_PALETTE` ne sert plus qu'avant la première
-  publication. **À reprendre par le lot C** : ce qui n'est pas du CSS
-  (manifeste, icônes PWA, favicon, cartes de partage canvas et GD, PDF du
-  rapport d'impact, QR 2FA, illustrations SVG de la vitrine), puis le
-  lot D (recette des palettes en captures).
+  publication. **Lot C fait** (point 40) : manifeste, icônes de
+  l'application installée, favicon, images des liens WhatsApp, cartes de
+  partage, PDF du rapport d'impact, QR et dessins de la vitrine suivent le
+  thème publié. ⚠ **Au déploiement** : retirer de Nginx le bloc
+  `location = /manifest.webmanifest` (`MISE_EN_PRODUCTION.md` § 8).
+  **Reste le lot D** : recette des palettes en captures, en commençant par
+  le badge « 33 % d'économie » de la vitrine en Forêt claire (contraste de
+  4,47 au lieu de 4,5 : `nimba-700` sur `nimba-600` à 10 %, une paire que
+  `Lisibilite` ne contrôle pas sur ce fond).
 - **On dit « sujet », plus « annale »** (point 31, décision de Maurice) :
   menus « Sujets », titres « Sujets d'examen », vitrine « Sujets
   corrigés » ; adresses `/eleve/sujets…` et `/contenu/sujets…` (les
@@ -366,17 +371,9 @@
 
 ### Prochaines étapes, par ordre de priorité
 
-0. **Chantier « apparence », lot B** (Claude Code, accord de Maurice
-   donné pour le chantier le 2026-12-24) : **Console › Apparence** —
-   palettes prêtes, couleur libre, température des neutres, couleur
-   d'énergie, style de la barre latérale et intensité des lueurs ; alertes
-   (conflit avec les verdicts et les matières, orange d'Orange, couleur
-   terne ou criarde) ; aperçu clair et sombre ; brouillon visible du seul
-   administrateur, publication, historique et retour arrière, journal.
-   Décisions déjà prises : seul le superadmin ; verdicts et matières
-   fixes ; interdits de DA en alertes, lisibilité imposée ; logo et icônes
-   suivent la marque (lot C) ; police hors chantier. Puis lot C (hors CSS)
-   et lot D (recette des palettes).
+0. **Chantier « apparence », lot D** (Claude Code) : recette des six
+   palettes en captures, clair et sombre, avec axe ; ajouter à `Lisibilite`
+   les paires manquantes (badge de la vitrine en Forêt, point 40).
 1. **Maurice : D11** (domaine `nkaramogo.*`, hébergement VPS + CDN) ; puis
    préproduction en HTTPS en suivant la section 12, et contrôles bloqués de
    `A_TESTER.md` (installation, mode avion, déploiement pendant une coupure,
@@ -3306,6 +3303,58 @@ cette question à sa façon. Elle distingue deux notions :
      navigateur : brouillon Cacao + barre teintée → vitrine et back-office
      en Cacao avec le bandeau, « Quitter l'aperçu » ramène à la console ;
      brouillon d'essai effacé ensuite.
+
+40. [x] **Apparence personnalisable — lot C : ce qui n'est pas du CSS**
+   (2026-12-24 ; décisions de Maurice au plan du lot : le **soleil du héros
+   reste orange** dans tous les thèmes ; les **dessins de la vitrine suivent
+   aussi le brouillon** pendant l'aperçu, pour son seul administrateur)
+   - **Constat** : un thème publié changeait toutes les pages, mais pas ce
+     que le téléphone ou WhatsApp gardent : manifeste, icônes, images des
+     liens, cartes canvas, PDF, QR, dessins. En chemin : `favicon.ico`
+     était encore le **logo Laravel** ; le manifeste disait « annales ».
+   - **Décision** :
+     1. **Icônes et manifeste** : `Monogramme` (une seule forme),
+        `IconesService` (GD : dessin trois fois plus grand puis réduit),
+        `IconesController`, routes publiques **sans session**. Rangées sur
+        le disque par empreinte, dessinées après la réponse de la
+        publication (`defer`) ou à la première demande, servies même si le
+        disque refuse l'écriture. Les cinq images pèsent environ 35 Ko,
+        contre plus de 230 Ko pour les anciennes. Fichiers retirés de `public/`.
+     2. **Images des liens** : couleurs du thème, `?v=` dans `og:image`
+        (WhatsApp garde une image par adresse).
+     3. **Cartes canvas** : `lib/couleurs-carte.ts` lit les variables de la
+        page, la crème dans un cadre `.clair` (même carte en sombre) ;
+        l'or de la culture générale, couleur de matière, reste fixe.
+     4. **PDF et QR** : nuances du thème, plus aucune couleur écrite.
+     5. **Dessins** : `Dessins` transpose chaque couleur (même luminosité
+        OKLCH, teinte et saturation du thème) ; couleurs fixes listées.
+        En Mandarine, le dessin sort au caractère près.
+     6. Une page déjà ouverte change aussi l'icône de son onglet
+        (en-tête `X-Icones-Version` de `theme.css`).
+   - **Écarts** : l'empreinte des icônes ne dépend que de leurs trois
+     couleurs, pas de `Theme::version()` (changer la barre latérale ne doit
+     pas faire changer l'icône installée). Les cartes et le PDF prennent
+     les vrais jetons (`encre` `#1e1814` au lieu de `#17130f`…) : quelques
+     niveaux de différence en Mandarine. Service worker inchangé
+     (`HORS_LIGNE.md` B.5 n° 41).
+   - **Preuve** : Pest `Feature/Apparence/SortiesHorsCssTest` (palettes
+     Forêt et Lagune publiées : chaque sortie relue, au pixel pour les
+     images ; brouillon jamais sorti ; adresse d'un brouillon ouverte par
+     un visiteur ; publication par la route réelle ; disque refusé, qui
+     donnait une erreur 500 — corrigé) ; `ThemeActifTest` sans exception
+     pour les cartes ; Vitest `couleurs-carte` (5) et `theme-diffuse`.
+     **871 Pest sur 872** (le dernier, `RenduServeurTest`, échoue seulement
+     parce que `vp dev` tournait, comme au point 38) ; Vitest 439 ;
+     Larastan, Pint, `tsc`, `vp check`, build et build SSR verts.
+     **Captures** en Mandarine (écrans clés, vitrine, apparence) : 157 sur
+     158, la dernière (page pas encore stable) passe à la relance. **Vu**
+     en Forêt et en Lagune (360 / 768 / 1366, clair et sombre) : vitrine
+     sans débordement ni erreur de console, icônes, images de lien, cartes,
+     PDF ; les dessins `heros` et `soir` dans les six palettes. Axe : un
+     seul écart, le badge de la vitrine en Forêt claire (lot A, noté pour
+     le lot D).
+   - **Pas vérifié ici** : changement d'icône d'une application installée,
+     aperçu WhatsApp réel (`A_TESTER.md` § 7 quinquies).
 
 *(Claude Code ajoute ici un point numéroté par lot ou par décision : le constat,
 la décision, la preuve — tests ajoutés et nombre total de tests passants.)*

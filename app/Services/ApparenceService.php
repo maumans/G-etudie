@@ -77,7 +77,7 @@ class ApparenceService
             ])->save();
         });
 
-        ThemeActif::oublier();
+        $this->diffuser();
         JournalAcces::consigner('apparence.publiee', $brouillon, ['nom' => $brouillon->nom, 'version' => $brouillon->theme()->version()], $auteur);
 
         return $brouillon;
@@ -106,10 +106,20 @@ class ApparenceService
             ])->save();
         });
 
-        ThemeActif::oublier();
+        $this->diffuser();
         JournalAcces::consigner('apparence.restauree', $ancien, ['nom' => $ancien->nom, 'version' => $ancien->theme()->version()], $auteur);
 
         return $ancien;
+    }
+
+    /**
+     * Le nouveau thème vaut tout de suite ; ses icônes sont dessinées une
+     * fois la réponse partie (une à deux secondes de calcul).
+     */
+    private function diffuser(): void
+    {
+        ThemeActif::oublier();
+        defer(fn () => app(IconesService::class)->preparer(), 'icones-du-theme');
     }
 
     private function archiverLePublie(): void

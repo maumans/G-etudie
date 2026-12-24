@@ -59,6 +59,23 @@ export async function appliquerVersionTheme(
             meta.content = principale;
         }
 
+        // Icônes de l'onglet : même adresse, nouvelle empreinte.
+        const icones = reponse.headers.get('X-Icones-Version');
+
+        if (icones) {
+            document
+                .querySelectorAll<HTMLLinkElement>(
+                    'link[rel="icon"], link[rel="apple-touch-icon"]',
+                )
+                .forEach((lien) => {
+                    const adresse = lien.getAttribute('href') ?? '';
+                    lien.setAttribute(
+                        'href',
+                        `${adresse.split('?')[0]}?v=${encodeURIComponent(icones)}`,
+                    );
+                });
+        }
+
         return true;
     } catch {
         return false;

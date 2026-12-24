@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Sujet;
 use App\Support\AnnalesPubliques;
+use App\Support\Apparence\ThemeActif;
 use GdImage;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
@@ -13,20 +14,44 @@ use RuntimeException;
  * un lien (lot 8, PLAN M1 : « WhatsApp est le canal de diffusion
  * principal »). Dessinées par GD sur le serveur — un lecteur de lien ne
  * charge pas de JavaScript —, rangées sur le disque local et redessinées
- * seulement quand leur texte change.
+ * seulement quand leur texte ou les couleurs du thème changent.
  *
- * Mêmes couleurs que la carte d'examen blanc dessinée sur l'appareil
- * (`lib/examen-blanc/carte.ts`) : encre, crème, mandarine, soleil. Police :
+ * Couleurs du thème **publié**, jamais d'un brouillon (ces images circulent
+ * hors du site), les mêmes que la carte d'examen blanc dessinée sur
+ * l'appareil (`lib/couleurs-carte.ts`). Police :
  * Bricolage Grotesque (OFL), instances statiques dans `resources/fonts/`.
  */
 class ImagePartageService
 {
     /** Changer ce numéro redessine toutes les cartes (nouveau dessin). */
-    private const VERSION_DESSIN = 2;
+    private const VERSION_DESSIN = 3;
 
     private const LARGEUR = 1200;
 
     private const HAUTEUR = 630;
+
+    /**
+     * L'empreinte des couleurs, posée dans l'adresse de l'image (`?v=`) :
+     * WhatsApp garde une image par adresse, un nouveau thème doit donc en
+     * changer.
+     */
+    public static function empreinte(): string
+    {
+        return substr(hash('xxh128', self::VERSION_DESSIN.implode(self::couleurs())), 0, 12);
+    }
+
+    /** @return array{encre: string, creme: string, marque: string, energie: string} */
+    private static function couleurs(): array
+    {
+        $theme = ThemeActif::pourTous();
+
+        return [
+            'encre' => $theme->derives['encre'],
+            'creme' => $theme->clair['craie-50'],
+            'marque' => $theme->marque[500],
+            'energie' => $theme->energie[400],
+        ];
+    }
 
     /** @return string chemin absolu du PNG */
     public function generale(): string
@@ -52,7 +77,7 @@ class ImagePartageService
      */
     private function carte(string $nom, array $textes): string
     {
-        $empreinte = substr(hash('xxh128', self::VERSION_DESSIN.json_encode($textes)), 0, 16);
+        $empreinte = substr(hash('xxh128', self::empreinte().json_encode($textes)), 0, 16);
         $chemin = "partage/{$nom}-{$empreinte}.png";
         $disque = Storage::disk('local');
 
@@ -83,24 +108,25 @@ class ImagePartageService
         imagealphablending($image, true);
         imageantialias($image, true);
 
-        $encre = $this->couleur($image, '17130f');
-        $creme = $this->couleur($image, 'fdf8f1');
-        $cremeDouce = $this->couleur($image, 'fdf8f1', 45);
-        $mandarine = $this->couleur($image, 'f6641b');
-        $soleil = $this->couleur($image, 'ffc21a');
+        $theme = self::couleurs();
+        $encre = $this->couleur($image, $theme['encre']);
+        $creme = $this->couleur($image, $theme['creme']);
+        $cremeDouce = $this->couleur($image, $theme['creme'], 45);
+        $marque = $this->couleur($image, $theme['marque']);
+        $soleil = $this->couleur($image, $theme['energie']);
 
         imagefilledrectangle($image, 0, 0, self::LARGEUR, self::HAUTEUR, $encre);
 
-        // Le halo mandarine en haut à droite, en disques de plus en plus clairs.
+        // Le halo de la marque en haut à droite, en disques de plus en plus clairs.
         for ($rayon = 640; $rayon > 0; $rayon -= 6) {
             $alpha = (int) round(127 - (1 - $rayon / 640) * 14);
-            imagefilledellipse($image, 1010, 120, $rayon * 2, $rayon * 2, $this->couleur($image, 'f6641b', $alpha));
+            imagefilledellipse($image, 1010, 120, $rayon * 2, $rayon * 2, $this->couleur($image, $theme['marque'], $alpha));
         }
 
         // Le soleil couchant et ses cercles (motif du héros de la vitrine).
         imagesetthickness($image, 2);
         foreach ([250, 200, 150] as $i => $rayonCercle) {
-            imageellipse($image, 1030, 470, $rayonCercle * 2, $rayonCercle * 2, $this->couleur($image, 'ffc21a', 60 + $i * 20));
+            imageellipse($image, 1030, 470, $rayonCercle * 2, $rayonCercle * 2, $this->couleur($image, $theme['energie'], 60 + $i * 20));
         }
         imagefilledellipse($image, 1030, 470, 180, 180, $soleil);
 
@@ -108,7 +134,7 @@ class ImagePartageService
         $gras = $this->police('BricolageGrotesque-Bold.ttf');
 
         imagettftext($image, 34, 0, 80, 110, $creme, $gras, 'N’karamögö');
-        imagefilledrectangle($image, 80, 140, 150, 146, $mandarine);
+        imagefilledrectangle($image, 80, 140, 150, 146, $marque);
         imagettftext($image, 24, 0, 80, 205, $cremeDouce, $regulier, $textes['surtitre']);
 
         $titre = $this->couper($textes['titre'], $gras, 52, 740);
@@ -198,7 +224,7 @@ class ImagePartageService
     private function couleur(GdImage $image, string $hex, int $alpha = 0): int
     {
         $canaux = array_map(
-            fn (int $decalage): int => max(0, min(255, (int) hexdec(substr($hex, $decalage, 2)))),
+            fn (int $decalage): int => max(0, min(255, (int) hexdec(substr(ltrim($hex, '#'), $decalage, 2)))),
             [0, 2, 4],
         );
 

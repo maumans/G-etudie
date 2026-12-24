@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Middleware\SessionCourtePersonnel;
 use App\Models\EntreeJournalAcces;
 use App\Models\User;
+use App\Support\Apparence\Couleur;
+use App\Support\Apparence\ThemeActif;
 use App\Support\JournalAcces;
 use BaconQrCode\Renderer\Color\Rgb;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
@@ -102,13 +104,16 @@ class SecuriteController extends Controller
     }
 
     /**
-     * QR code à l'encre du design (#1e1814) sur blanc : celui de Fortify est
+     * QR code à l'encre du thème publié sur blanc : celui de Fortify est
      * gris bleuté. Le blanc reste en sombre — un lecteur de QR en a besoin.
      */
     private function qrCode(string $adresse): string
     {
+        $encre = Couleur::hex(ThemeActif::pourTous()->derives['encre']);
+        $canal = fn (float $valeur): int => (int) round($valeur * 255);
+
         $svg = (new Writer(new ImageRenderer(
-            new RendererStyle(192, 1, null, null, Fill::uniformColor(new Rgb(255, 255, 255), new Rgb(30, 24, 20))),
+            new RendererStyle(192, 1, null, null, Fill::uniformColor(new Rgb(255, 255, 255), new Rgb($canal($encre->r), $canal($encre->g), $canal($encre->b)))),
             new SvgImageBackEnd,
         )))->writeString($adresse);
 

@@ -32,6 +32,28 @@ describe('diffusion du thème publié', () => {
         expect(style.dataset.version).toBe('nouvelle');
     });
 
+    it('change aussi l’adresse des icônes de l’onglet', async () => {
+        document.head.insertAdjacentHTML(
+            'beforeend',
+            '<link rel="icon" href="/favicon.svg?v=avant"><link rel="manifest" href="/manifest.webmanifest">',
+        );
+        const charger = vi.fn(
+            async () =>
+                new Response('', { headers: { 'X-Icones-Version': 'apres' } }),
+        );
+
+        await appliquerVersionTheme('nouvelle', charger);
+
+        expect(
+            document.querySelector('link[rel="icon"]')!.getAttribute('href'),
+        ).toBe('/favicon.svg?v=apres');
+        expect(
+            document
+                .querySelector('link[rel="manifest"]')!
+                .getAttribute('href'),
+        ).toBe('/manifest.webmanifest');
+    });
+
     it('ne fait rien quand l’empreinte est la même ou absente', async () => {
         const charger = feuille('', 'ancienne');
 

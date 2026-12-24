@@ -236,6 +236,8 @@ sens, ils ne suivent pas le thème.
 | `Reglages` | Les choix de la console : palette prête **ou** couleur libre (marque, énergie, température), style de la barre, lueurs ; `theme()` en tire le thème. |
 | `Alertes` | **La** liste des alertes (permis mais déconseillé) : conflit avec un verdict ou une matière, orange d'Orange, terne, criarde, bleu roi, violet froid, gris bleuté. Ne bloquent pas. |
 | `CouleursFixes` | Verdicts et matières, copiés de `app.css` (testé), que les alertes comparent à la marque. |
+| `Monogramme` | Le « N' » des icônes : une seule forme pour le favicon SVG et les PNG ; son empreinte ne dépend que de ses trois couleurs. |
+| `Dessins` | Les dessins par défaut de la vitrine transposés aux couleurs du thème ; la liste de leurs couleurs fixes. |
 | `ThemeActif` | **La** réponse à « quelles couleurs ? » : brouillon (aperçu du seul administrateur qui l'a demandé), sinon le thème publié (cache), sinon `config('apparence.palette')`, sinon Mandarine. |
 
 **Comment le générateur garde la cohérence.** La Mandarine sert de gabarit :
@@ -270,6 +272,18 @@ lisent pas les variables : passer par `className` (`fill-encre`) ou
 | `crepuscule` | Montagne du couchant (vitrine) |
 | `logo-debut` | Haut du dégradé du logo (le bas est `nimba-600`) |
 | `--ombre` | Teinte de toutes les ombres et de la trame de points |
+
+**Ce qui n'est pas du CSS** (lot C) prend le thème **publié**
+(`ThemeActif::pourTous()`), jamais un brouillon : ces sorties sont gardées
+ou partagées.
+
+| Sortie | Comment |
+|---|---|
+| Manifeste, icônes, favicon, iPhone | `IconesController`, `IconesService` (GD, PNG rangés par empreinte, dessinés après la publication) ; adresse avec `?v=` |
+| Images des liens (`/partage/*.png`) | `ImagePartageService` (GD) ; `?v=` dans `og:image` |
+| Cartes sur canvas (examen blanc, quiz) | `lib/couleurs-carte.ts` lit les variables de la page ; l'or de la culture générale reste fixe |
+| Rapport d'impact (PDF), QR de la double authentification | Nuances du thème ; le QR reste à l'encre sur blanc |
+| Dessins de la vitrine | `Dessins` ; seule sortie qui suit aussi le brouillon, pour son administrateur, en `no-store` |
 
 **Console › Apparence** (lot B, superadmin seul, `pages/console/apparence.tsx`).
 À gauche les choix : six palettes prêtes en nuanciers, couleur de marque
@@ -577,7 +591,15 @@ du texte) · Parcours d'accueil (4 écrans) · Connexion / inscription par tél�
   téléphone). **Langage** : papier découpé — aplats chauds en couches, pas de
   contour, cercles concentriques du soleil, grain léger (`feTurbulence`),
   palette de la marque plus la latérite ; pas de personnage, pas de texte dans
-  l'image. Un nouveau dessin suit ce langage.
+  l'image. Un nouveau dessin suit ce langage. **Ils suivent le thème**
+  (`App\Support\Apparence\Dessins`) : dessinés en Mandarine, chaque couleur
+  garde sa luminosité et prend la teinte du thème (les ors suivent
+  l'énergie). Restent fixes, listés dans `Dessins::FIXES` : le soleil du
+  héros (orange partout, décision de Maurice), le bois et l'ardoise, les
+  manuels aux couleurs des matières, la coche « juste ». Un dessin s'écrit
+  avec des couleurs à **six chiffres** (`#rrggbb`) ; ce qui ne doit pas
+  changer s'ajoute à cette liste. Une image choisie par Maurice est servie
+  telle quelle.
 - **Remplacer une illustration** : déposer l'image dans
   `public/images/vitrine/` et changer son chemin dans
   `config('vitrine.illustrations')` — mêmes proportions (héros 6:7, examens

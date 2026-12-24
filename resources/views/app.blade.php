@@ -32,9 +32,11 @@
 
         <meta name="theme-color" content="{{ $theme->principale() }}">
 
-        <link rel="icon" href="/favicon.ico" sizes="any">
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        {{-- Icônes du thème **publié**, jamais du brouillon : le navigateur et le téléphone les gardent (lot C). --}}
+        @php($icones = \App\Support\Apparence\Monogramme::empreinte(\App\Support\Apparence\ThemeActif::apercuActif() ? \App\Support\Apparence\ThemeActif::pourTous() : $theme))
+        <link rel="icon" href="/favicon.ico?v={{ $icones }}" sizes="any">
+        <link rel="icon" href="/favicon.svg?v={{ $icones }}" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png?v={{ $icones }}">
         <link rel="manifest" href="/manifest.webmanifest">
 
         {{--

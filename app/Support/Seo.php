@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Services\ImagePartageService;
 use Inertia\Response;
 
 /**
@@ -41,7 +42,7 @@ class Seo
             'titre_partage' => $titre === '' ? config('app.name') : $titre,
             'description' => $description,
             'canonique' => $canonique ?? url()->current(),
-            'image' => $image ?? route('partage.image.generale'),
+            'image' => $image ?? route('partage.image.generale', ['v' => ImagePartageService::empreinte()]),
             'robots' => $indexer && self::indexationPermise() ? 'index, follow, max-image-preview:large' : 'noindex, follow',
             'type' => $type,
             'json_ld' => $jsonLd,

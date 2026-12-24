@@ -11,6 +11,7 @@ use App\Models\Sujet;
 use App\Models\User;
 use App\Services\Annales\SujetService;
 use App\Services\ContenuService;
+use App\Services\ImagePartageService;
 use App\Support\AnnalesPubliques;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -170,7 +171,7 @@ test('les balises de partage WhatsApp sont dans le HTML du serveur', function ()
 
     $this->get("/sujets/{$sujet->slug}")
         ->assertSee('<meta property="og:title" content="Sujet de Mathématiques, BEPC 2021">', false)
-        ->assertSee('<meta property="og:image" content="'.route('partage.image.sujet', $sujet->slug).'">', false)
+        ->assertSee('<meta property="og:image" content="'.route('partage.image.sujet', ['slug' => $sujet->slug, 'v' => ImagePartageService::empreinte()]).'">', false)
         ->assertSee('<link rel="canonical" href="'.route('vitrine.sujets.show', $sujet->slug).'">', false)
         ->assertSee('"@type":"LearningResource"', false)
         ->assertSee('<title>Sujet de Mathématiques, BEPC 2021 · ', false);

@@ -248,11 +248,9 @@ server {
         try_files $uri =404;
     }
 
-    location = /manifest.webmanifest {
-        default_type application/manifest+json;
-    }
-
-    # /sw.js n'est PAS un fichier : il passe par Laravel (ses en-têtes en dépendent).
+    # /sw.js, /manifest.webmanifest, /favicon.* et /icones/* ne sont PAS des
+    # fichiers : ils passent par Laravel. Pas de bloc à part pour eux, il
+    # répondrait 404.
     location / {
         try_files $uri $uri/ /index.php?$query_string;
     }
@@ -522,8 +520,8 @@ les reconstruit depuis la base.
 - `.env` : `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://…`,
   `SESSION_SECURE_COOKIE=true`, `SESSION_LIFETIME=43200`.
 - Nginx : `/sw.js` **passe par PHP** (pas de fichier statique de ce nom),
-  `/build/` en cache long, `/manifest.webmanifest` en
-  `application/manifest+json` (§ 3, étape 10).
+  `/build/` en cache long. `/manifest.webmanifest` passe par PHP aussi
+  depuis le lot C de l'apparence (§ 3, étape 10).
 - Premier administrateur plateforme (§ 3, étape 12), double
   authentification activée.
 - Personnel : sessions de 12 h, rien à régler.
@@ -788,8 +786,7 @@ les reconstruit depuis la base.
 - **Migration, file, planificateur, Nginx, dépendances** : rien de plus.
 - **Contrôle** : la source d'une page (`view-source:`) commence par
   `<style id="theme">:root{--color-nimba-50:…` ; la barre du navigateur
-  Android prend la couleur des boutons. Le manifeste et les icônes de
-  l'application installée restent mandarine jusqu'au lot C.
+  Android prend la couleur des boutons.
 
 ### Apparence personnalisable — lot B, Console › Apparence (2026-12-24)
 
@@ -810,6 +807,24 @@ les reconstruit depuis la base.
   publication ne demande ni build, ni relance du processus SSR : les
   couleurs sont posées par le HTML de Laravel.
 - **Contrôles** : § 9, point 13 ; `A_TESTER.md`, « Apparence, lot B ».
+
+### Apparence personnalisable — lot C, icônes, partage, dessins (2026-12-24)
+
+- **Nginx, une seule fois** : ⚠ **retirer** le bloc
+  `location = /manifest.webmanifest { … }` s'il est en place (§ 3,
+  étape 10), puis `sudo nginx -t && sudo systemctl reload nginx`. Le
+  fichier n'existe plus : avec ce bloc, le manifeste répond **404** et
+  l'application ne s'installe plus.
+- **Ne pas recréer dans `public/`** : `manifest.webmanifest`,
+  `favicon.ico`, `favicon.svg`, `apple-touch-icon.png`, `icones/`. Le
+  serveur web les servirait à la place (un test le vérifie).
+- **Disque** : les icônes sont rangées dans `storage/app/private/icones/`
+  (environ 35 Ko), dessinées après chaque publication ou à la première
+  demande. Rien à sauvegarder : un dossier effacé se redessine.
+- **PHP** : GD, déjà demandé par le lot 8.
+- **`.env`, migration, `db:seed`, file, planificateur, dépendances** : rien
+  de plus. `npm run build:ssr` comme à chaque déploiement.
+- **Contrôles** : § 9, point 14 ; `A_TESTER.md`, « Apparence, lot C ».
 
 ---
 
@@ -887,6 +902,11 @@ Dans un navigateur, en HTTPS :
    dans une fenêtre privée, la vitrine garde les couleurs publiées.
    « Quitter l'aperçu ». Ne publier que si l'on veut vraiment changer de
    thème (le brouillon reste, invisible de tous les autres comptes).
+
+14. (Apparence, lot C) `curl -sI https://nkaramogo.example/manifest.webmanifest`
+   → `200` et `application/manifest+json` (404 : le bloc Nginx est resté) ;
+   `/icones/icone-512.png`, `/favicon.ico` et `/apple-touch-icon.png`
+   montrent le « N' » aux couleurs du thème publié.
 
 Puis dérouler les contrôles « bloqués tant que le domaine HTTPS n'existe
 pas » de `A_TESTER.md` (vrais téléphones, mode avion, deux profils,

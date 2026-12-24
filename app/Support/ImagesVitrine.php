@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Support\Apparence\Dessins;
+use App\Support\Apparence\ThemeActif;
 use Illuminate\Support\Facades\File;
 
 /**
@@ -11,7 +13,8 @@ use Illuminate\Support\Facades\File;
  *   dans `public/images/vitrine/defaut/`. Maurice le remplace en déposant
  *   son image dans `public/` et en changeant son chemin dans
  *   `config/vitrine.php` ; un chemin qui ne mène à aucun fichier retombe sur
- *   le dessin par défaut, la vitrine n'a jamais de trou.
+ *   le dessin par défaut, la vitrine n'a jamais de trou. Le dessin par
+ *   défaut prend les couleurs du thème (App\Support\Apparence\Dessins).
  * - La photo du héros : une personne majeure, autorisation écrite signée.
  *   Facultative. Présente, elle **remplace** l'illustration du héros
  *   (détourée sur une arche, 2026-11-24) ; absente, le héros montre
@@ -28,10 +31,14 @@ class ImagesVitrine
         $illustrations = [];
 
         foreach (self::EMPLACEMENTS as $emplacement) {
-            $illustrations[$emplacement] = asset(
-                self::cheminValide(config("vitrine.illustrations.{$emplacement}"))
-                    ?? "images/vitrine/defaut/{$emplacement}.svg",
-            );
+            $defaut = Dessins::DOSSIER."/{$emplacement}.svg";
+            $chemin = self::cheminValide(config("vitrine.illustrations.{$emplacement}")) ?? $defaut;
+
+            // Le dessin par défaut suit le thème ; une image choisie par
+            // Maurice est servie telle quelle.
+            $illustrations[$emplacement] = $chemin === $defaut
+                ? Dessins::adresse($emplacement, ThemeActif::courant())
+                : asset($chemin);
         }
 
         return $illustrations;

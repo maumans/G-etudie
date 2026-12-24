@@ -6,6 +6,7 @@ use App\Enums\CodeExamen;
 use App\Http\Controllers\Controller;
 use App\Models\Matiere;
 use App\Models\Sujet;
+use App\Services\ImagePartageService;
 use App\Support\AnnalesPubliques;
 use App\Support\Seo;
 use Illuminate\Database\Eloquent\Builder;
@@ -101,7 +102,7 @@ class SujetPublicController extends Controller
             titre: $titre,
             description: AnnalesPubliques::description($sujet),
             canonique: $adresse,
-            image: route('partage.image.sujet', $sujet->slug),
+            image: route('partage.image.sujet', ['slug' => $sujet->slug, 'v' => ImagePartageService::empreinte()]),
             indexer: AnnalesPubliques::indexable($sujet),
             type: 'article',
             jsonLd: [[

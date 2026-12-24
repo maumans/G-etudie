@@ -1,5 +1,7 @@
 <?php
 
+use App\Support\Apparence\Dessins;
+use App\Support\Apparence\Palettes;
 use App\Support\ImagesVitrine;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -14,12 +16,12 @@ test('sans photo déposée, la vitrine n\'en annonce aucune', function () {
 });
 
 test('une photo déposée dans public/ est livrée à la vitrine, sans petite version', function () {
-    // favicon.svg existe toujours dans public/ : il tient lieu de photo.
-    config(['vitrine.photo_heros' => 'favicon.svg']);
+    // heros-560.webp existe toujours dans public/ : il tient lieu de photo.
+    config(['vitrine.photo_heros' => 'images/vitrine/heros-560.webp']);
 
     $this->get('/')
         ->assertInertia(fn (Assert $page) => $page
-            ->where('photoHeros.src', asset('favicon.svg'))
+            ->where('photoHeros.src', asset('images/vitrine/heros-560.webp'))
             ->where('photoHeros.srcset', null));
 });
 
@@ -50,11 +52,11 @@ test('un chemin vide ou un dossier ne passe pas pour une photo', function (strin
 test('chaque emplacement reçoit son illustration par défaut', function () {
     $this->get('/')
         ->assertInertia(fn (Assert $page) => $page
-            ->where('illustrations.heros', asset('images/vitrine/defaut/heros.svg'))
-            ->where('illustrations.cee', asset('images/vitrine/defaut/cee.svg'))
-            ->where('illustrations.bepc', asset('images/vitrine/defaut/bepc.svg'))
-            ->where('illustrations.bac', asset('images/vitrine/defaut/bac.svg'))
-            ->where('illustrations.soir', asset('images/vitrine/defaut/soir.svg')));
+            ->where('illustrations.heros', Dessins::adresse('heros', Palettes::mandarine()))
+            ->where('illustrations.cee', Dessins::adresse('cee', Palettes::mandarine()))
+            ->where('illustrations.bepc', Dessins::adresse('bepc', Palettes::mandarine()))
+            ->where('illustrations.bac', Dessins::adresse('bac', Palettes::mandarine()))
+            ->where('illustrations.soir', Dessins::adresse('soir', Palettes::mandarine())));
 
     foreach (ImagesVitrine::EMPLACEMENTS as $emplacement) {
         expect(public_path("images/vitrine/defaut/{$emplacement}.svg"))->toBeFile();
@@ -62,12 +64,12 @@ test('chaque emplacement reçoit son illustration par défaut', function () {
 });
 
 test('une illustration remplacée est livrée à sa place', function () {
-    config(['vitrine.illustrations.bac' => 'favicon.svg']);
+    config(['vitrine.illustrations.bac' => 'images/vitrine/heros-560.webp']);
 
     $this->get('/')
         ->assertInertia(fn (Assert $page) => $page
-            ->where('illustrations.bac', asset('favicon.svg'))
-            ->where('illustrations.cee', asset('images/vitrine/defaut/cee.svg')));
+            ->where('illustrations.bac', asset('images/vitrine/heros-560.webp'))
+            ->where('illustrations.cee', Dessins::adresse('cee', Palettes::mandarine())));
 });
 
 test('une illustration introuvable retombe sur le dessin par défaut', function (?string $chemin) {
@@ -75,5 +77,5 @@ test('une illustration introuvable retombe sur le dessin par défaut', function 
 
     $this->get('/')
         ->assertInertia(fn (Assert $page) => $page
-            ->where('illustrations.heros', asset('images/vitrine/defaut/heros.svg')));
+            ->where('illustrations.heros', Dessins::adresse('heros', Palettes::mandarine())));
 })->with(['images/vitrine/absente.webp', '', 'images', null]);

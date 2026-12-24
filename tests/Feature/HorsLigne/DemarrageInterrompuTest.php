@@ -22,14 +22,14 @@ test('chaque page déclare le manifeste de l\'application installable', function
         ->assertOk()
         ->assertSee('<link rel="manifest" href="/manifest.webmanifest">', false);
 
-    $manifeste = json_decode((string) file_get_contents(public_path('manifest.webmanifest')), true);
+    $manifeste = $this->get('/manifest.webmanifest')->assertOk()->json();
 
     expect($manifeste['display'])->toBe('standalone')
         ->and($manifeste['start_url'])->toBe('/eleve')
         ->and(collect($manifeste['icons'])->pluck('purpose')->all())->toContain('maskable');
 
     foreach ($manifeste['icons'] as $icone) {
-        expect(public_path(ltrim($icone['src'], '/')))->toBeFile();
+        $this->get($icone['src'])->assertOk()->assertHeader('Content-Type', 'image/png');
     }
 });
 

@@ -13,6 +13,7 @@ use App\Models\ReleveJauge;
 use App\Models\User;
 use App\Services\MaitriseService;
 use App\Services\Plateforme\PlateformeService;
+use App\Support\Apparence\ThemeActif;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -275,6 +276,7 @@ test('le rapport d’impact se télécharge en PDF, avec les chiffres de l’éc
         'le' => CarbonImmutable::now(),
         'polices' => [],
         'courbe' => '',
+        'theme' => ThemeActif::pourTous(),
     ])->render();
     expect($html)->toContain('+20 points')->toContain('+4 pour les autres')->toContain('EXEMPLE — contenu fictif')->toContain('BEPC');
 });
@@ -287,6 +289,7 @@ test('le rapport sans assez de mesures le dit, au lieu de chiffres', function ()
         'le' => CarbonImmutable::now(),
         'polices' => [],
         'courbe' => '',
+        'theme' => ThemeActif::pourTous(),
     ])->render();
 
     expect($html)->toContain('Pas encore assez de mesures')->not->toContain('EXEMPLE');

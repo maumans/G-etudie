@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Apparence\Monogramme;
 use App\Support\Apparence\ThemeActif;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -26,6 +27,8 @@ class ThemeCssController extends Controller
         return response($theme->feuille(), 200, [
             'Content-Type' => 'text/css; charset=UTF-8',
             'X-Theme-Version' => $version,
+            // Les icônes de l'onglet suivent aussi (toujours le thème publié).
+            'X-Icones-Version' => Monogramme::empreinte(ThemeActif::pourTous()),
             'Cache-Control' => $request->query('v') === $version && ! ThemeActif::apercuActif()
                 ? 'public, max-age=31536000, immutable'
                 : 'no-cache',

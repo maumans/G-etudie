@@ -142,7 +142,8 @@ le signaler en console.
 
 ### A.3.2 L'application installable
 
-`public/manifest.webmanifest` (nom « N'karamögö », nom court « N'karamögö »,
+`/manifest.webmanifest`, servi par Laravel aux couleurs du thème publié
+(`IconesController`, écart n° 41) (nom « N'karamögö », nom court « N'karamögö »,
 `display: standalone`, couleurs du thème `DESIGN.md`), icônes 192, 512, 512
 masquable, `apple-touch-icon`. Un bouton « Installer » apparaît quand le
 navigateur le permet (`beforeinstallprompt`) ; sur iPhone, une notice explique
@@ -703,7 +704,7 @@ hors ligne ; les packs viennent ensuite.
   La fusion d'un rechargement partiel n'a pas encore d'écran qui en fait
   (props optionnelles au lot 2) : écrite, pas encore exercée.
 - [~] Manifeste et icônes ; installation vérifiée sur Android ; notice
-  iPhone (A.3.2) — fait : `public/manifest.webmanifest`, icônes 192, 512,
+  iPhone (A.3.2) — fait : manifeste (servi par Laravel depuis l’écart n° 41), icônes 192, 512,
   512 masquable et `apple-touch-icon` tirées du monogramme provisoire (DA8),
   bouton « Installer » et marche à suivre iPhone dans « Mon compte ›
   Affichage », bandeau iPhone non installé. Reste : installation sur de vrais
@@ -1667,6 +1668,18 @@ hors ligne ; les packs viennent ensuite.
     (prop `apparence.version`, feuille `/apparence/theme.css`), et dans la
     page de repli à la mise à jour du service worker ; hors ligne, la page
     garde ses couleurs (DEVBOOK point 39).
+
+41. **2026-12-24 — Manifeste et icônes servis par Laravel (apparence,
+    lot C).** Ils suivent le thème publié : plus de fichiers dans
+    `public/`. `id` (`/eleve`) et l'adresse du manifeste ne changent pas :
+    l'application installée reste la même. L'adresse des icônes porte
+    l'empreinte de leurs couleurs (`?v=`), pour qu'Android voie qu'elles
+    ont changé ; les anciennes adresses répondent toujours. **Le service
+    worker ne change pas** : il n'intercepte ni le manifeste ni les
+    icônes, et rien ne s'ajoute au précache. Les cartes de partage
+    dessinées sur l'appareil lisent les variables de la page : elles
+    suivent le thème hors ligne aussi. L'iPhone garde l'icône de
+    l'installation (limite d'iOS) — `A_TESTER.md` § 7 quinquies.
 
 ## B.6 Points de vigilance
 

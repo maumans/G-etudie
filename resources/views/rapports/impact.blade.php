@@ -3,6 +3,7 @@
     use Carbon\CarbonImmutable;
 
     /** @var array<string, mixed> $impact */
+    /** @var \App\Support\Apparence\Theme $theme couleurs du thème publié (chantier « apparence », lot C) */
     $nombre = fn ($v) => $v === null ? '—' : Gnf::formaterNombre($v);
     $signe = fn ($v) => $v === null ? '—' : ($v > 0 ? '+' : '').Gnf::formaterNombre($v);
     $date = fn (string $d) => CarbonImmutable::parse($d)->locale('fr')->translatedFormat('j F Y');
@@ -28,39 +29,39 @@
 
         @page { margin: 30px 38px 44px; }
         * { box-sizing: border-box; }
-        body { font-family: 'bricolage', sans-serif; font-size: 11px; line-height: 1.45; color: #1e1814; margin: 0; }
-        .entete { border-bottom: 1px solid #ddd4ce; padding-bottom: 10px; margin-bottom: 14px; }
+        body { font-family: 'bricolage', sans-serif; font-size: 11px; line-height: 1.45; color: {{ $theme->clair['ink-900'] }}; margin: 0; }
+        .entete { border-bottom: 1px solid {{ $theme->clair['contour'] }}; padding-bottom: 10px; margin-bottom: 14px; }
         .entete td { vertical-align: bottom; }
         .marque { font-size: 13px; font-weight: 700; }
-        .marque .point { color: #f6641b; }
-        .meta { color: #766d66; font-size: 10px; }
+        .marque .point { color: {{ $theme->marque[500] }}; }
+        .meta { color: {{ $theme->clair['ink-500'] }}; font-size: 10px; }
         h1 { font-size: 24px; font-weight: 400; margin: 10px 0 4px; letter-spacing: -0.2px; }
         h1 strong { font-weight: 700; }
         h2 { font-size: 13px; font-weight: 600; margin: 0 0 8px; }
-        .chapeau { color: #655c55; font-size: 11.5px; margin: 0; }
-        .exemple { background: #fff4d6; border: 1px solid #f0d58a; color: #6b4e00; padding: 7px 10px; border-radius: 8px; font-weight: 600; margin-bottom: 14px; }
-        .fort { background: #1e1814; color: #fcf7f4; border-radius: 14px; padding: 14px 18px; margin-bottom: 14px; }
+        .chapeau { color: {{ $theme->clair['ink-600'] }}; font-size: 11.5px; margin: 0; }
+        .exemple { background: {{ $theme->energie[50] }}; border: 1px solid {{ $theme->energie[200] }}; color: {{ $theme->energie[700] }}; padding: 7px 10px; border-radius: 8px; font-weight: 600; margin-bottom: 14px; }
+        .fort { background: {{ $theme->derives['encre'] }}; color: {{ $theme->clair['craie-50'] }}; border-radius: 14px; padding: 14px 18px; margin-bottom: 14px; }
         .fort .grand { font-size: 16px; font-weight: 400; line-height: 1.3; }
-        .fort .grand strong { font-weight: 700; color: #feb295; }
-        .fort .petit { color: #c9bfb7; font-size: 10px; margin-top: 6px; }
+        .fort .grand strong { font-weight: 700; color: {{ $theme->marque[300] }}; }
+        .fort .petit { color: {{ $theme->sombre['ink-600'] }}; font-size: 10px; margin-top: 6px; }
         table { width: 100%; border-collapse: collapse; }
         .groupes td.colonne { width: 50%; vertical-align: top; padding: 0; }
         .groupes td.colonne:first-child { padding-right: 7px; }
         .groupes td.colonne:last-child { padding-left: 7px; }
-        .carte { border: 1px solid #ddd4ce; border-radius: 14px; padding: 12px 16px; background: #fcf7f4; }
-        .carte.marque-g { border-color: #feb295; background: #fef4f1; }
+        .carte { border: 1px solid {{ $theme->clair['contour'] }}; border-radius: 14px; padding: 12px 16px; background: {{ $theme->clair['craie-50'] }}; }
+        .carte.marque-g { border-color: {{ $theme->marque[300] }}; background: {{ $theme->marque[50] }}; }
         .pastille { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px; }
-        .ligne td { padding: 4px 0; border-bottom: 1px solid #e9e2d6; }
+        .ligne td { padding: 4px 0; border-bottom: 1px solid {{ $theme->clair['border'] }}; }
         .ligne tr:last-child td { border-bottom: 0; }
         .ligne td.v { text-align: right; font-weight: 600; }
         .chiffre { font-size: 22px; font-weight: 700; letter-spacing: -0.3px; }
-        .unite { font-size: 11px; font-weight: 400; color: #766d66; }
+        .unite { font-size: 11px; font-weight: 400; color: {{ $theme->clair['ink-500'] }}; }
         .section { margin-top: 14px; }
-        .legende span { margin-right: 14px; color: #655c55; font-size: 10px; }
-        .methode p, .methode li { color: #4f4741; margin: 0 0 3px; font-size: 10px; line-height: 1.4; }
+        .legende span { margin-right: 14px; color: {{ $theme->clair['ink-600'] }}; font-size: 10px; }
+        .methode p, .methode li { color: {{ $theme->clair['ink-600'] }}; margin: 0 0 3px; font-size: 10px; line-height: 1.4; }
         .methode ul { margin: 0; padding-left: 14px; }
-        .pied { position: fixed; bottom: -30px; left: 0; right: 0; color: #988f87; font-size: 9px; border-top: 1px solid #e9e2d6; padding-top: 6px; }
-        .vide { color: #766d66; font-style: italic; }
+        .pied { position: fixed; bottom: -30px; left: 0; right: 0; color: {{ $theme->clair['ink-400'] }}; font-size: 9px; border-top: 1px solid {{ $theme->clair['border'] }}; padding-top: 6px; }
+        .vide { color: {{ $theme->clair['ink-500'] }}; font-style: italic; }
     </style>
 </head>
 <body>
@@ -109,7 +110,7 @@
             @foreach ([['Élèves assidus', $assidus, true], ['Autres élèves', $autres, false]] as [$titre, $groupe, $mis])
                 <td class="colonne">
                     <div class="carte {{ $mis ? 'marque-g' : '' }}">
-                        <h2><span class="pastille" style="background: {{ $mis ? '#f6641b' : '#8a7f72' }};"></span>{{ $titre }}</h2>
+                        <h2><span class="pastille" style="background: {{ $mis ? $theme->marque[500] : $theme->clair['ink-500'] }};"></span>{{ $titre }}</h2>
                         <div class="chiffre">{{ $nombre($groupe['eleves']) }} <span class="unite">élèves</span></div>
                         <table class="ligne" style="margin-top: 8px;">
                             <tr><td>Jauge au début</td><td class="v">{{ $groupe['jauge']['debut'] === null ? '—' : $nombre($groupe['jauge']['debut']).' %' }}</td></tr>
@@ -136,8 +137,8 @@
     <div class="section">
         <h2>Jauge moyenne, semaine par semaine</h2>
         <p class="legende">
-            <span><span class="pastille" style="background: #f6641b;"></span>élèves assidus</span>
-            <span><span class="pastille" style="background: #8a7f72;"></span>autres élèves (pointillés)</span>
+            <span><span class="pastille" style="background: {{ $theme->marque[500] }};"></span>élèves assidus</span>
+            <span><span class="pastille" style="background: {{ $theme->clair['ink-500'] }};"></span>autres élèves (pointillés)</span>
         </p>
         <img src="{{ $courbe }}" style="width: 100%;" alt="">
     </div>

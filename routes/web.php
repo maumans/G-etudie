@@ -4,13 +4,17 @@ use App\Enums\Permission;
 use App\Http\Controllers\AiguillageController;
 use App\Http\Controllers\AnciennesAdressesController;
 use App\Http\Controllers\Contenu\TableauDeBordController as ContenuTableauDeBordController;
+use App\Http\Controllers\IconesController;
 use App\Http\Controllers\ThemeCssController;
+use App\Http\Controllers\Vitrine\DessinController;
 use App\Http\Controllers\Vitrine\PartageController;
 use App\Http\Controllers\Vitrine\PlanSiteController;
 use App\Http\Controllers\Vitrine\RobotsController;
 use App\Http\Controllers\Vitrine\SujetPublicController;
 use App\Http\Controllers\VitrineController;
 use App\Http\Middleware\SeulementEnDeveloppement;
+use App\Services\IconesService;
+use App\Support\Apparence\Dessins;
 use Illuminate\Support\Facades\Route;
 
 // Vitrine (habillage public) : accueil, sujets publics, plan du site,
@@ -24,6 +28,23 @@ Route::get('sitemap.xml', PlanSiteController::class)->name('plan-site');
 Route::get('robots.txt', RobotsController::class)->name('robots');
 // Chantier « apparence », lot B : les couleurs du thème actif, pour une page déjà ouverte.
 Route::get('apparence/theme.css', ThemeCssController::class)->name('apparence.theme');
+// Lot C : les dessins de la vitrine, le manifeste et les icônes suivent le
+// thème. ⚠ Aucun fichier de même nom dans `public/`, il serait servi à la
+// place. Manifeste et icônes sans session (`web` retiré).
+Route::get('apparence/dessins/{nom}.svg', DessinController::class)
+    ->whereIn('nom', array_keys(Dessins::FIXES))
+    ->name('apparence.dessin');
+Route::withoutMiddleware('web')->group(function () {
+    Route::get('manifest.webmanifest', [IconesController::class, 'manifeste'])->name('manifeste');
+    Route::get('favicon.svg', [IconesController::class, 'favicon'])->name('icones.favicon');
+    Route::get('icones/{nom}', [IconesController::class, 'icone'])
+        ->whereIn('nom', array_keys(IconesService::ICONES))
+        ->name('icones.icone');
+    // Demandées d'office à la racine par les navigateurs et l'iPhone.
+    Route::get('{nom}', [IconesController::class, 'icone'])
+        ->whereIn('nom', ['favicon.ico', 'apple-touch-icon.png'])
+        ->name('icones.racine');
+});
 Route::get('partage/n-karamogo.png', [PartageController::class, 'generale'])->name('partage.image.generale');
 Route::get('partage/sujets/{slug}.png', [PartageController::class, 'sujet'])
     ->where('slug', '[a-z0-9-]+')

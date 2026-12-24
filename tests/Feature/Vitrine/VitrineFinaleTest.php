@@ -2,6 +2,9 @@
 
 use App\Enums\TypeQuestion;
 use App\Models\Examen;
+use App\Services\ImagePartageService;
+use App\Support\Apparence\Dessins;
+use App\Support\Apparence\Palettes;
 use App\Support\Habillages;
 use App\Support\ImagesVitrine;
 use App\Support\QuestionDemonstration;
@@ -74,15 +77,15 @@ test('les tarifs viennent de la configuration, en GNF entiers', function () {
 
 test('un partenaire n\'apparaît qu\'avec un nom et un logo réellement déposé', function () {
     config(['vitrine.partenaires' => [
-        ['nom' => 'Lycée réel', 'logo' => 'favicon.svg', 'url' => 'https://exemple.gn'],
+        ['nom' => 'Lycée réel', 'logo' => 'images/vitrine/defaut/cee.svg', 'url' => 'https://exemple.gn'],
         ['nom' => 'Logo absent', 'logo' => 'images/partenaires/absent.svg'],
-        ['nom' => '', 'logo' => 'favicon.svg'],
+        ['nom' => '', 'logo' => 'images/vitrine/defaut/cee.svg'],
     ]]);
 
     $this->get('/')->assertInertia(fn (Assert $page) => $page
         ->has('partenaires', 1)
         ->where('partenaires.0.nom', 'Lycée réel')
-        ->where('partenaires.0.logo', asset('favicon.svg')));
+        ->where('partenaires.0.logo', asset('images/vitrine/defaut/cee.svg')));
 });
 
 test('sans partenaire configuré, la liste est vide', function () {
@@ -96,8 +99,8 @@ test('l\'accueil porte ses balises de référencement ; sans photo, il précharg
         ->assertOk()
         ->assertSee('<meta name="description" content="Cours, sujets corrigés', false)
         ->assertSee('<link rel="canonical" href="'.url('/').'">', false)
-        ->assertSee('<meta property="og:image" content="'.route('partage.image.generale').'">', false)
-        ->assertSee('<link rel="preload" as="image" href="'.asset('images/vitrine/defaut/heros.svg').'" fetchpriority="high">', false)
+        ->assertSee('<meta property="og:image" content="'.route('partage.image.generale', ['v' => ImagePartageService::empreinte()]).'">', false)
+        ->assertSee('<link rel="preload" as="image" href="'.Dessins::adresse('heros', Palettes::mandarine()).'" fetchpriority="high">', false)
         ->assertSee('"@type":"WebSite"', false)
         ->assertSee('<title>Préparer le CEE, le BEPC et le Baccalauréat · ', false);
 });
@@ -111,7 +114,7 @@ test('avec la photo du héros, la page précharge la photo en deux tailles, jama
         ->assertSee('<link rel="preload" as="image" href="'.asset('images/vitrine/heros.webp').'" imagesrcset="'
             .asset('images/vitrine/heros-560.webp').' 560w, '.asset('images/vitrine/heros.webp').' '.$largeur.'w" imagesizes="'
             .e(ImagesVitrine::TAILLES_PHOTO).'" fetchpriority="high">', false)
-        ->assertDontSee('images/vitrine/defaut/heros.svg', false);
+        ->assertDontSee('as="image" href="'.Dessins::adresse('heros', Palettes::mandarine()), false);
 });
 
 test('une page sans balises dédiées garde la description générale, sans balise robots', function () {
